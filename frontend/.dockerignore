@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env
+.env.local
+coverage
+*.log
+playwright-report
+test-results
+playwright/.auth
+tsconfig.tsbuildinfo

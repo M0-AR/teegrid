@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+out
+.env
+.env.local
+coverage
+*.log
+.DS_Store
+playwright-report
+test-results
+playwright/.auth
+frontend/tsconfig.tsbuildinfo
+GAP-REPORT.md

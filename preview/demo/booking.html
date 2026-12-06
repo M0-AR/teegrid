@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a tee time · Riyadh Golf Club</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+body{background:var(--paper)}
+.pub-nav{height:66px;display:flex;align-items:center;gap:18px;padding:0 clamp(16px,5vw,54px);border-bottom:1px solid var(--line);background:rgba(247,243,233,.9);backdrop-filter:blur(14px);position:sticky;top:0;z-index:20}
+.pub-brand{display:flex;align-items:center;gap:9px}
+.pub-brand .bm{width:34px;height:34px;border-radius:10px;background:var(--pine);color:var(--brass-soft);display:grid;place-items:center}
+.pub-brand .bm svg{width:20px;height:20px}
+.pub-brand b{font-family:var(--display);font-size:20px;font-weight:500;letter-spacing:-.03em;display:block;line-height:1}
+.pub-brand small{font-size:6.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);font-weight:800;display:block;margin-top:2px}
+.pub-links{display:flex;gap:17px;margin-left:10px}
+.pub-links a{font-size:10px;font-weight:600;color:var(--ink-soft)}
+.pub-links a:hover{color:var(--pine)}
+.pub-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pub-right .phone{font-size:9.5px;color:var(--moss);font-weight:600}
+.pub-right .phone b{color:var(--ink)}
+.booking-hero{position:relative;padding:32px clamp(16px,5vw,54px) 10px;overflow:hidden}
+.booking-hero::before{content:"";position:absolute;right:-120px;top:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(200,162,74,.18),transparent 65%);pointer-events:none}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+.hero-row .kicker{color:var(--pine)}
+.hero-row h1{font-family:var(--display);font-size:clamp(32px,4.4vw,52px);line-height:1.02;letter-spacing:-.045em;font-weight:450;margin-top:8px;max-width:620px}
+.hero-row h1 em{font-style:italic;color:var(--pine)}
+.hero-row p{font-size:12px;color:var(--ink-soft);margin-top:8px;max-width:500px}
+.hero-badges{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.hero-badges span{display:flex;align-items:center;gap:5px;font-size:8.5px;color:var(--moss);font-weight:600}
+.hero-badges svg{width:12px;height:12px;color:var(--green)}
+.weather{background:var(--paper-soft);border:1px solid var(--line);border-radius:13px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.weather .wi{width:31px;height:31px;border-radius:9px;background:rgba(200,162,74,.16);color:#7c5f18;display:grid;place-items:center}
+.weather .wi svg{width:16px;height:16px}
+.weather b{font-size:12px;display:block;line-height:1.2}
+.weather small{font-size:8px;color:var(--moss);display:block}
+.flow-wrap{max-width:1180px;margin:22px auto 60px;padding:0 clamp(16px,5vw,54px);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.7fr);gap:14px;align-items:start}
+.flow{background:var(--paper-soft);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-lift);overflow:hidden}
+.steps{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);gap:4px;background:rgba(239,232,216,.3)}
+.step{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--moss);flex:1;min-width:0}
+.step .n{width:19px;height:19px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:8px;flex:none;background:var(--paper-soft)}
+.step.active .n{background:var(--pine);border-color:var(--pine);color:#fbf8f1}
+.step.done .n{background:var(--brass);border-color:var(--brass);color:var(--pine-deep)}
+.step span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step:not(:last-child)::after{content:"";flex:1;height:1px;background:var(--line);margin:0 4px;min-width:5px}
+.flow-body{padding:16px 18px 18px;min-height:390px}
+.flow-body h2{font-family:var(--display);font-size:25px;font-weight:500;letter-spacing:-.03em}
+.flow-body .sub{font-size:10px;color:var(--moss);margin-top:3px}
+.section-label{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--moss);font-weight:800;margin:14px 0 7px}
+.day-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 2px;text-align:center;transition:border .15s,background .15s}
+.day:hover{border-color:rgba(11,59,46,.3)}
+.day[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fbf8f1}
+.day small{display:block;font-size:7px;text-transform:uppercase;letter-spacing:.08em;opacity:.65;font-weight:800}
+.day b{display:block;font-family:var(--display);font-size:18px;font-weight:500;margin-top:2px}
+.day em{display:block;font-size:6.5px;font-style:normal;color:var(--moss);margin-top:1px}
+.day[aria-pressed="true"] em{color:rgba(251,248,241,.55)}
+.course-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px;text-align:left;transition:border .15s}
+.course-opt:hover{border-color:rgba(11,59,46,.3)}
+.course-opt[aria-pressed="true"]{border-color:var(--pine);box-shadow:0 0 0 2px rgba(11,59,46,.06)}
+.course-opt .co-ic{width:36px;height:36px;border-radius:10px;background:var(--paper-deep);display:grid;place-items:center;color:var(--pine);flex:none}
+.course-opt .co-ic svg{width:17px;height:17px}
+.course-opt b{font-size:11px;display:block}
+.course-opt small{font-size:8px;color:var(--moss);display:block;margin-top:1px}
+.course-opt .price{margin-left:auto;text-align:right;font-size:10px;font-weight:800;white-space:nowrap}
+.course-opt .price small{font-weight:500}
+.seg2{display:flex;gap:3px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px;width:fit-content}
+.seg2 button{border:0;background:transparent;border-radius:6px;height:27px;min-width:33px;padding:0 8px;font-size:10px;font-weight:800;color:var(--ink-soft)}
+.seg2 button[aria-pressed="true"]{background:var(--pine);color:#fbf8f1}
+.member-row{display:flex;align-items:center;gap:8px;margin-top:11px;padding:8px 10px;border:1px dashed rgba(11,59,46,.24);border-radius:9px;background:rgba(200,162,74,.05);font-size:9px;color:var(--ink-soft)}
+.member-row input{accent-color:var(--pine)}
+.flow-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+.flow-foot .hint{font-size:8px;color:var(--moss)}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+.time{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:7px 3px;font-size:9.5px;font-weight:700;color:var(--ink-soft);transition:border .15s,background .15s}
+.time:hover:not(:disabled){border-color:rgba(11,59,46,.35)}
+.time[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fbf8f1}
+.time:disabled{opacity:.32;text-decoration:line-through;cursor:not-allowed}
+.time small{display:block;font-size:6.5px;font-weight:600;color:var(--moss);margin-top:1px}
+.time[aria-pressed="true"] small{color:rgba(251,248,241,.55)}
+.legend{display:flex;gap:10px;font-size:7.5px;color:var(--moss);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.legend i.off{background:var(--line-strong)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.form-grid .field{grid-column:auto}
+.form-grid .wide{grid-column:1/-1}
+.addons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.addon{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--paper);font-size:8.5px;text-align:left}
+.addon[aria-pressed="true"]{border-color:var(--pine);background:rgba(11,59,46,.04)}
+.addon input{accent-color:var(--pine)}
+.addon .ap{margin-left:auto;font-weight:800;font-size:8px}
+.summary{position:sticky;top:82px;background:linear-gradient(160deg,#0d4234,#07271f);border-radius:22px;color:#f7f3e9;padding:16px;box-shadow:var(--shadow-lift);overflow:hidden}
+.summary::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(200,162,74,.12);right:-80px;top:-80px}
+.summary .kick{font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-soft);font-weight:800}
+.summary h3{font-family:var(--display);font-size:23px;font-weight:450;letter-spacing:-.02em;margin-top:5px;position:relative}
+.summary .cl{font-size:8.5px;color:rgba(251,248,241,.5);margin-top:3px}
+.sum-line{display:flex;justify-content:space-between;gap:10px;font-size:9px;padding:5px 0;color:rgba(251,248,241,.67);border-bottom:1px solid rgba(255,255,255,.08)}
+.sum-line b{color:#fbf8f1;font-weight:700;text-align:right}
+.sum-line.total{border-bottom:0;padding-top:9px;font-size:11px;color:#fbf8f1;font-weight:800}
+.sum-line.total b{font-family:var(--display);font-size:24px;font-weight:450;letter-spacing:-.02em}
+.sum-note{font-size:7.5px;color:rgba(251,248,241,.42);margin-top:8px;line-height:1.5}
+.summary .policy{margin-top:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 8px;font-size:7.5px;color:rgba(251,248,241,.55);line-height:1.5}
+.confirm{text-align:center;padding:18px 6px}
+.confirm .tick{width:58px;height:58px;border-radius:50%;background:rgba(60,122,90,.12);color:#2f6b4e;display:grid;place-items:center;margin:0 auto 10px;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.confirm .tick svg{width:27px;height:27px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.confirm h2{font-family:var(--display);font-size:32px;font-weight:450;letter-spacing:-.04em}
+.confirm p{font-size:10.5px;color:var(--moss);margin-top:4px}
+.confirm-card{max-width:410px;margin:14px auto 0;border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:13px;text-align:left}
+.confirm-row{display:flex;justify-content:space-between;gap:10px;font-size:9.5px;padding:5px 0;border-bottom:1px solid rgba(19,34,27,.07)}
+.confirm-row:last-child{border-bottom:0}
+.confirm-row span{color:var(--moss)}
+.confirm-row b{text-align:right}
+.confirm-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:13px}
+.trust{padding:0 0 26px}
+.trust-in{max-width:1180px;margin:0 auto;padding:0 clamp(16px,5vw,54px);display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.trust-card{display:flex;gap:10px;align-items:flex-start;background:var(--paper-soft);border:1px solid var(--line);border-radius:13px;padding:12px}
+.trust-card .ti{width:29px;height:29px;border-radius:8px;background:rgba(11,59,46,.07);display:grid;place-items:center;color:var(--pine);flex:none}
+.trust-card .ti svg{width:14px;height:14px}
+.trust-card b{font-size:10px;display:block}
+.trust-card p{font-size:8.5px;color:var(--moss);line-height:1.5;margin-top:2px}
+.pub-foot{border-top:1px solid var(--line);padding:14px clamp(16px,5vw,54px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:8px;color:var(--moss)}
+.pub-foot b{color:var(--ink-soft)}
+@media(max-width:980px){.flow-wrap{grid-template-columns:1fr}.summary{position:relative;order:-1}.pub-links{display:none}.trust-in{grid-template-columns:1fr}}
+@media(max-width:560px){.hero-row h1{font-size:34px}.weather{display:none}.day-row{grid-template-columns:repeat(4,1fr)}.times{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .field{grid-column:1/-1}.flow-body{padding:13px}.steps{overflow:auto}.step span{display:none}.step{flex:0 0 auto}.step:not(:last-child)::after{min-width:12px}.trust-in{grid-template-columns:1fr}.pub-right .phone{display:none}}
+</style>
+</head>
+<body>
+<header class="pub-nav">
+  <a class="pub-brand" href="dashboard.html" aria-label="Riyadh Golf Club home">
+    <span class="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m7.5 8.5 2-2M11 6l1.5 2.5M15.5 7l.5 3M18 11.5l-2.5 1M17 16l-3 .5M13 19l-1.5-2.5M8.5 17.5 8 14.5M6 13l2.5-1"/></svg></span>
+    <span><b>Riyadh Golf Club</b><small>Powered by TeeGrid</small></span>
+  </a>
+  <nav class="pub-links" aria-label="Club links"><a href="#" onclick="return false">The course</a><a href="#" onclick="return false">Membership</a><a href="#" onclick="return false">Academy</a><a href="events.html">Events</a></nav>
+  <div class="pub-right">
+    <span class="phone">Front desk <b>+966 11 000 4000</b></span>
+    <button class="btn btn-ghost btn-sm" onclick="Demo.toast('Member sign-in is part of the full product')">Member sign in</button>
+  </div>
+</header>
+
+<section class="booking-hero">
+  <div class="hero-row">
+    <div>
+      <div class="kicker">Book online</div>
+      <h1>Your tee time, <em>settled</em> before you arrive.</h1>
+      <p>Live availability from the same tee sheet the club uses. Pick a time, add a cart, and get a confirmation you can keep.</p>
+      <div class="hero-badges"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m20 6-11 11-5-5"/></svg>Instant confirmation</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m20 6-11 11-5-5"/></svg>Member rates applied</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m20 6-11 11-5-5"/></svg>Free cancellation 24h</span></div>
+    </div>
+    <div class="weather"><span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><div><b>27° · Clear</b><small>Riyadh · light breeze 12 km/h</small></div></div>
+  </div>
+</section>
+
+<div class="flow-wrap">
+  <section class="flow" aria-label="Booking flow">
+    <div class="steps" id="steps">
+      <div class="step active"><span class="n">1</span><span>Date &amp; course</span></div>
+      <div class="step"><span class="n">2</span><span>Tee time</span></div>
+      <div class="step"><span class="n">3</span><span>Details</span></div>
+      <div class="step"><span class="n">4</span><span>Confirmed</span></div>
+    </div>
+    <div class="flow-body" id="flow-body" aria-live="polite"></div>
+  </section>
+  <aside class="summary" aria-label="Booking summary">
+    <div class="kick">Your round</div>
+    <h3 id="sum-title">Championship · 18 holes</h3>
+    <div class="cl" id="sum-club">Riyadh Golf Club</div>
+    <div style="height:11px"></div>
+    <div class="sum-line"><span>Date</span><b id="sum-date">—</b></div>
+    <div class="sum-line"><span>Tee time</span><b id="sum-time">—</b></div>
+    <div class="sum-line"><span>Players</span><b id="sum-players">1</b></div>
+    <div class="sum-line"><span>Green fee</span><b id="sum-green">SAR 0</b></div>
+    <div class="sum-line"><span>Extras</span><b id="sum-extras">SAR 0</b></div>
+    <div class="sum-line"><span>VAT 15%</span><b id="sum-vat">SAR 0</b></div>
+    <div class="sum-line total"><span>Total</span><b id="sum-total">SAR 0</b></div>
+    <div class="sum-note" id="sum-note">Member rate applied · pay at the club or guarantee with a card.</div>
+    <div class="policy">Free cancellation until 24 hours before play. Inside 24 hours, the published club policy applies.</div>
+  </aside>
+</div>
+
+<section class="trust">
+  <div class="trust-in">
+    <div class="trust-card"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Secure by design</b><p>Card data never touches the club's servers. Payments are tokenised through the club's payment provider.</p></div></div>
+    <div class="trust-card"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Live inventory</b><p>The same slot cannot be sold twice. Online, front desk, and waitlist share one source of truth.</p></div></div>
+    <div class="trust-card"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span><div><b>Member aware</b><p>Recognises members, applies their rate, and writes the booking to their profile automatically.</p></div></div>
+  </div>
+</section>
+<footer class="pub-foot"><span>© 2026 <b>Riyadh Golf Club</b> · Exit 33, North Ring Road, Riyadh</span><span>Demo experience · no real payment is taken</span></footer>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<script src="../assets/demo.js"></script>
+<script>
+const D = window.Demo;
+let step = 1;
+let state = {
+  date: D.addDays(1),
+  course: "Championship",
+  players: 2,
+  member: true,
+  time: "",
+  addons: { cart: true, caddie: false, clubs: false },
+  name: "", email: "", phone: "", notes: "", pay: "Pay at club", terms: false
+};
+let lastBooking = null;
+const COURSES = {
+  Championship: { fee: 350, holes: "18 holes", desc: "The championship course · par 72", icon: "flag" },
+  Academy: { fee: 150, holes: "9 holes", desc: "The academy course · par 30", icon: "ball" }
+};
+const ADDONS = { cart: { name: "Cart", price: 90 }, caddie: { name: "Caddie", price: 150 }, clubs: { name: "Club rental", price: 75 } };
+
+D.$("#steps").innerHTML = ["Date & course", "Tee time", "Details", "Confirmed"].map((t, i) => '<div class="step' + (i + 1 === step ? " active" : "") + '" data-step="' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span>' + t + '</span></div>').join("");
+
+function fee() {
+  const base = COURSES[state.course].fee * state.players;
+  return state.member ? Math.round(base * .8) : base;
+}
+function extras() {
+  return Object.keys(state.addons).reduce((s, k) => s + (state.addons[k] ? ADDONS[k].price : 0), 0);
+}
+function total() {
+  const sub = fee() + extras();
+  return { sub, vat: Math.round(sub * .15), total: sub + Math.round(sub * .15) };
+}
+function updateSummary() {
+  const t = total();
+  D.$("#sum-title").textContent = state.course + " · " + COURSES[state.course].holes;
+  D.$("#sum-date").textContent = D.dayLabel(state.date);
+  D.$("#sum-time").textContent = state.time ? D.timeLabel(state.time) : "Choose a time";
+  D.$("#sum-players").textContent = state.players + (state.players === 1 ? " player" : " players");
+  D.$("#sum-green").textContent = D.money(fee());
+  D.$("#sum-extras").textContent = D.money(extras());
+  D.$("#sum-vat").textContent = D.money(t.vat);
+  D.$("#sum-total").textContent = D.money(t.total);
+  D.$("#sum-note").textContent = state.member ? "Member rate applied · pay at the club or guarantee with a card." : "Guest rate · pay at the club or guarantee with a card.";
+}
+function markSteps() {
+  D.$$("[data-step]").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.step) === step);
+    el.classList.toggle("done", Number(el.dataset.step) < step);
+  });
+}
+
+function render() {
+  markSteps();
+  updateSummary();
+  const body = D.$("#flow-body");
+  if (step === 1) {
+    const days = Array.from({ length: 7 }, (_, i) => D.addDays(i));
+    body.innerHTML = '<h2>When would you like to play?</h2><p class="sub">Live availability · member window opens 14 days ahead.</p>' +
+      '<div class="section-label">Choose a date</div><div class="day-row" role="group" aria-label="Date">' + days.map(d => '<button class="day" data-date="' + d + '" aria-pressed="' + (d === state.date) + '"><small>' + new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" }) + '</small><b>' + new Date(d + "T12:00:00").getDate() + '</b><em>' + new Date(d + "T12:00:00").toLocaleDateString("en-GB", { month: "short" }) + '</em></button>').join("") + '</div>' +
+      '<div class="section-label">Choose a course</div><div class="grid grid-2">' + Object.keys(COURSES).map(k => '<button class="course-opt" data-course="' + k + '" aria-pressed="' + (k === state.course) + '"><span class="co-ic">' + D.icon(COURSES[k].icon) + '</span><span><b>' + k + '</b><small>' + COURSES[k].desc + '</small></span><span class="price">' + D.money(COURSES[k].fee) + '<small> / player</small></span></button>').join("") + '</div>' +
+      '<div class="section-label">Players</div><div class="seg2" role="group" aria-label="Players">' + [1, 2, 3, 4].map(n => '<button data-players="' + n + '" aria-pressed="' + (n === state.players) + '">' + n + '</button>').join("") + '</div>' +
+      '<label class="member-row"><input type="checkbox" id="member" ' + (state.member ? "checked" : "") + '> I am a member — apply my rate <span class="pill brass" style="margin-left:auto">Save 20%</span></label>' +
+      '<div class="flow-foot"><span class="hint">No payment needed to see times.</span><button class="btn btn-primary" id="next">See available times</button></div>';
+    D.$$("[data-date]").forEach(b => b.addEventListener("click", () => { state.date = b.dataset.date; state.time = ""; render(); }));
+    D.$$("[data-course]").forEach(b => b.addEventListener("click", () => { state.course = b.dataset.course; state.time = ""; render(); }));
+    D.$$("[data-players]").forEach(b => b.addEventListener("click", () => { state.players = Number(b.dataset.players); render(); }));
+    D.$("#member").addEventListener("change", e => { state.member = e.target.checked; render(); });
+    D.$("#next").addEventListener("click", () => { step = 2; render(); });
+  }
+  if (step === 2) {
+    const slots = D.slotsFor(state.course, state.date, "all").filter(s => s.status === "open");
+    const am = slots.filter(s => Number(s.time.slice(0, 2)) < 12);
+    const pm = slots.filter(s => Number(s.time.slice(0, 2)) >= 12);
+    body.innerHTML = '<h2>Pick your tee time.</h2><p class="sub">' + D.dayLabel(state.date) + ' · ' + state.course + ' Course · ' + state.players + ' players</p>' +
+      '<div class="section-label">Morning</div><div class="times" role="group" aria-label="Morning tee times">' + am.slice(0, 24).map(s => '<button class="time" data-time="' + s.time + '" aria-pressed="' + (s.time === state.time) + '">' + D.timeLabel(s.time) + '<small>4 max</small></button>').join("") + '</div>' +
+      '<div class="legend"><span><i></i>Available</span><span><i class="off"></i>Booked or blocked</span></div>' +
+      '<div class="section-label">Afternoon</div><div class="times" role="group" aria-label="Afternoon tee times">' + pm.slice(0, 24).map(s => '<button class="time" data-time="' + s.time + '" aria-pressed="' + (s.time === state.time) + '">' + D.timeLabel(s.time) + '<small>4 max</small></button>').join("") + '</div>' +
+      '<div class="flow-foot"><button class="btn btn-ghost" id="back">Back</button><div class="row"><span class="hint">Held for 10 minutes</span><button class="btn btn-primary" id="next" ' + (state.time ? "" : "disabled") + '>Continue</button></div></div>';
+    D.$$("[data-time]").forEach(b => b.addEventListener("click", () => { state.time = b.dataset.time; D.$$("[data-time]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); D.$("#next").disabled = false; updateSummary(); }));
+    D.$("#back").addEventListener("click", () => { step = 1; render(); });
+    D.$("#next").addEventListener("click", () => { if (state.time) { step = 3; render(); } });
+  }
+  if (step === 3) {
+    body.innerHTML = '<h2>Who is playing?</h2><p class="sub">We will send the confirmation and add the round to your profile.</p>' +
+      '<div class="form-grid"><div class="field wide"><label for="b-name">Full name</label><input class="input" id="b-name" autocomplete="name" placeholder="e.g. Nawaf Al-Rashid" value="' + D.esc(state.name) + '"></div>' +
+      '<div class="field"><label for="b-email">Email</label><input class="input" id="b-email" type="email" autocomplete="email" placeholder="you@example.com" value="' + D.esc(state.email) + '"></div>' +
+      '<div class="field"><label for="b-phone">Mobile</label><input class="input" id="b-phone" type="tel" autocomplete="tel" placeholder="+966 5X XXX XXXX" value="' + D.esc(state.phone) + '"></div>' +
+      '<div class="field wide"><label for="b-notes">Anything we should know?</label><textarea class="input" id="b-notes" placeholder="Celebrations, accessibility, dietary notes…">' + D.esc(state.notes) + '</textarea></div></div>' +
+      '<div class="section-label">Make it a better round</div><div class="addons">' + Object.keys(ADDONS).map(k => '<button class="addon" data-addon="' + k + '" aria-pressed="' + state.addons[k] + '"><input type="checkbox" tabindex="-1" ' + (state.addons[k] ? "checked" : "") + ' aria-hidden="true"> ' + ADDONS[k].name + '<span class="ap">+ ' + D.money(ADDONS[k].price) + '</span></button>').join("") + '</div>' +
+      '<div class="section-label">Payment</div><div class="seg2" role="group" aria-label="Payment">' + ["Pay at club", "Card guarantee"].map(p => '<button data-pay="' + p + '" aria-pressed="' + (p === state.pay) + '">' + p + '</button>').join("") + '</div>' +
+      '<label class="member-row" style="border-style:solid"><input type="checkbox" id="terms" ' + (state.terms ? "checked" : "") + '> I agree to the cancellation policy and club rules.</label>' +
+      '<div class="flow-foot"><button class="btn btn-ghost" id="back">Back</button><button class="btn btn-primary" id="confirm">Confirm booking · ' + D.money(total().total) + '</button></div>';
+    D.$("#b-name").addEventListener("input", e => state.name = e.target.value);
+    D.$("#b-email").addEventListener("input", e => state.email = e.target.value);
+    D.$("#b-phone").addEventListener("input", e => state.phone = e.target.value);
+    D.$("#b-notes").addEventListener("input", e => state.notes = e.target.value);
+    D.$$("[data-addon]").forEach(b => b.addEventListener("click", () => { state.addons[b.dataset.addon] = !state.addons[b.dataset.addon]; render(); }));
+    D.$$("[data-pay]").forEach(b => b.addEventListener("click", () => { state.pay = b.dataset.pay; render(); }));
+    D.$("#terms").addEventListener("change", e => state.terms = e.target.checked);
+    D.$("#back").addEventListener("click", () => { step = 2; render(); });
+    D.$("#confirm").addEventListener("click", confirmBooking);
+  }
+  if (step === 4 && lastBooking) {
+    const b = lastBooking, t = total();
+    body.innerHTML = '<div class="confirm"><span class="tick">' + D.icon("check") + '</span><h2>You are on the tee.</h2><p>Confirmation ' + b.ref + ' · a copy is on its way.</p>' +
+      '<div class="confirm-card"><div class="confirm-row"><span>Course</span><b>' + b.course + ' · ' + COURSES[b.course].holes + '</b></div><div class="confirm-row"><span>Date</span><b>' + D.dayLabel(b.date) + '</b></div><div class="confirm-row"><span>Tee time</span><b>' + D.timeLabel(b.time) + '</b></div><div class="confirm-row"><span>Players</span><b>' + b.players + '</b></div><div class="confirm-row"><span>Total</span><b>' + D.money(b.total) + '</b></div><div class="confirm-row"><span>Payment</span><b>' + b.payment + '</b></div></div>' +
+      '<div class="confirm-actions"><button class="btn btn-primary" id="cal">Add to calendar</button><button class="btn btn-ghost" id="another">Book another time</button></div>' +
+      '<p class="tiny muted" style="margin-top:11px">Need to change it? Call the front desk on +966 11 000 4000 or reply to the confirmation.</p></div>';
+    D.$("#cal").addEventListener("click", () => D.ics({ id: b.id, title: "Golf at Riyadh Golf Club", date: b.date, time: b.time, desc: "Tee time " + b.ref + " · " + b.players + " players · " + b.course, capacity: 4, registered: b.players, fee: 0, status: "" }));
+    D.$("#another").addEventListener("click", () => { step = 1; state.time = ""; state.terms = false; lastBooking = null; render(); });
+    D.$$("[data-step]").forEach(el => el.classList.toggle("done", true));
+  }
+  const h = body.querySelector("h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+
+function confirmBooking() {
+  if (!state.name.trim() || !state.email.trim() || !state.phone.trim()) { D.toast("Name, email, and mobile are required"); return; }
+  if (!state.terms) { D.toast("Please accept the cancellation policy"); return; }
+  const t = total();
+  let c = D.state.customers.find(x => x.email.toLowerCase() === state.email.trim().toLowerCase());
+  if (!c) {
+    c = { id: "C-" + (1001 + D.state.customers.length), name: state.name.trim(), email: state.email.trim(), phone: state.phone.trim(), tier: "Guest", joined: D.today(), rounds: 0, handicap: "—", lifetime: 0, balance: 0, company: "", tags: ["Online booking"], notes: state.notes };
+    D.state.customers.push(c);
+  }
+  const b = {
+    id: "b" + Date.now(), ref: "TG-" + Math.floor(5100 + Math.random() * 800), customerId: c.id, guest: "",
+    date: state.date, time: state.time, course: state.course, players: state.players, status: "confirmed", total: t.total,
+    source: "Online", notes: state.notes + (Object.keys(state.addons).filter(k => state.addons[k]).length ? " · " + Object.keys(state.addons).filter(k => state.addons[k]).map(k => ADDONS[k].name).join(", ") : ""),
+    createdAt: D.today(), payment: state.pay === "Pay at club" ? "Pay at check-in" : "Card guarantee"
+  };
+  D.state.bookings.push(b);
+  D.state.audit.unshift({ id: "A" + Date.now(), at: new Date().toTimeString().slice(0, 5), actor: state.name.trim(), action: "Booked " + b.ref + " online", target: "Tee sheet" });
+  D.state.notifications.unshift({ title: "New online booking", body: c.name + " · " + D.dayLabel(b.date) + " " + D.timeLabel(b.time) + " · " + b.course, time: "Just now", unread: true });
+  D.save();
+  lastBooking = b;
+  step = 4;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

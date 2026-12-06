@@ -1,0 +1,97 @@
+name: teegrid
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: teegrid
+      POSTGRES_USER: teegrid_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-teegrid_admin_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teegrid_admin -d teegrid"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ./backend
+    environment:
+      NODE_ENV: production
+      DATABASE_ADMIN_URL: postgres://teegrid_admin:${POSTGRES_ADMIN_PASSWORD:-teegrid_admin_dev}@db:5432/teegrid
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-teegrid_app_dev}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["node", "dist/db/migrate.js"]
+    restart: "no"
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://teegrid_app:${APP_DB_PASSWORD:-teegrid_app_dev}@db:5432/teegrid
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me-32-characters}
+      COOKIE_SECRET: ${COOKIE_SECRET:-dev-cookie-secret-change-me-32-characters}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      API_URL: http://api:4000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  db_data:
+  redis_data:

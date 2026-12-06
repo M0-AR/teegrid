@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customers · TeeGrid Demo</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+.crm-stats{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.crm-stat{border:1px solid var(--line);background:var(--paper-soft);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-height:90px}
+.crm-stat.featured{background:linear-gradient(150deg,#0d4234,#07271f);color:#fbf8f1;border:0}
+.crm-stat .lab{font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--moss);display:flex;justify-content:space-between;align-items:center}
+.crm-stat.featured .lab{color:rgba(251,248,241,.5)}
+.crm-stat .val{font-family:var(--display);font-size:29px;line-height:1;letter-spacing:-.03em;margin-top:6px}
+.crm-stat .foot{font-size:8px;color:var(--moss);margin-top:5px}
+.crm-stat.featured .foot{color:rgba(251,248,241,.45)}
+.crm-stat .ic{width:24px;height:24px;border-radius:7px;background:rgba(11,59,46,.06);display:grid;place-items:center;color:var(--pine)}
+.crm-stat.featured .ic{background:rgba(255,255,255,.1);color:var(--brass-soft)}
+.crm-stat .ic svg{width:12px;height:12px}
+.list-toolbar{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:flex;gap:2px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;border-radius:6px;height:26px;padding:0 9px;font-size:9px;font-weight:700;color:var(--ink-soft)}
+.seg button[aria-pressed="true"]{background:var(--pine);color:#fbf8f1}
+.seg .n{font-size:7px;opacity:.65;margin-left:2px}
+.list-search{position:relative;margin-left:auto;min-width:210px}
+.list-search svg{position:absolute;left:9px;top:9px;width:13px;height:13px;color:var(--moss)}
+.list-search input{height:31px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 9px 0 28px;font-size:10px;width:100%}
+.sortsel{height:31px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:9px;font-weight:600;padding:0 8px;color:var(--ink-soft)}
+.crow{cursor:pointer}
+.crow:hover td{background:rgba(200,162,74,.05)}
+.cust-cell{display:flex;align-items:center;gap:8px;min-width:150px}
+.cust-cell .avatar-sm{width:29px;height:29px;border-radius:9px;font-size:8px}
+.cust-cell b{font-size:10.5px;display:block;line-height:1.2}
+.cust-cell small{font-size:7px;color:var(--moss);display:block;margin-top:2px}
+.contact b{font-size:9px;font-weight:600;display:block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact small{font-size:7.5px;color:var(--moss);display:block;margin-top:1px}
+.tag{display:inline-block;font-size:6.5px;font-weight:800;color:var(--ink-soft);background:var(--paper-deep);border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin:1px 2px 1px 0}
+.tier{font-size:7.5px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:999px;background:rgba(11,59,46,.07);color:var(--pine)}
+.tier.Platinum{background:rgba(200,162,74,.19);color:#7c5f18}
+.tier.Gold{background:rgba(200,162,74,.12);color:#80651f}
+.tier.Corporate{background:rgba(76,111,143,.13);color:#3d5d78}
+.tier.Guest{background:rgba(67,86,75,.1);color:var(--moss)}
+.profile-head{display:flex;align-items:center;gap:12px;padding:13px;background:var(--paper-deep);border-radius:13px;margin-bottom:12px}
+.profile-head .avatar-lg{width:52px;height:52px;border-radius:14px}
+.profile-head h3{font-family:var(--display);font-size:21px;font-weight:500;line-height:1.1}
+.profile-head small{display:block;font-size:8.5px;color:var(--moss);margin-top:2px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.pcell{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--paper-soft)}
+.pcell .l{font-size:6.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--moss);font-weight:800}
+.pcell .v{font-family:var(--display);font-size:18px;margin-top:2px}
+.act-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid rgba(19,34,27,.07);font-size:9.5px}
+.act-row:last-child{border-bottom:0}
+.act-row .grow{flex:1;min-width:0}
+.act-row small{display:block;font-size:7px;color:var(--moss);margin-top:1px}
+.act-row .amt{font-size:8.5px;font-weight:800}
+.emptycell{padding:40px 14px;text-align:center;color:var(--moss);font-size:11px}
+@media(max-width:900px){.crm-stats{grid-template-columns:1.2fr 1fr}.list-search{margin-left:0;width:100%}.contact b{max-width:110px}}
+@media(max-width:560px){.crm-stats{grid-template-columns:1fr}.seg{width:100%}.seg button{flex:1}.sortsel{display:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Primary"></aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main">
+      <section class="page-head">
+        <div><div class="kicker">Club CRM</div><h1>Customers</h1><p>Members, guests, and everyone in between — one profile, every interaction.</p></div>
+        <div class="head-actions"><button class="btn btn-ghost" id="export">Export</button><button class="btn btn-primary" id="add-customer">Add customer</button></div>
+      </section>
+
+      <section class="crm-stats" aria-label="Customer summary">
+        <div class="crm-stat featured"><div class="lab">Customers <span class="ic" data-ic="users"></span></div><div class="val" id="c-total">0</div><div class="foot" id="c-guests">0 guests</div></div>
+        <div class="crm-stat"><div class="lab">Members <span class="ic" data-ic="star"></span></div><div class="val" id="c-members">0</div><div class="foot">Active memberships</div></div>
+        <div class="crm-stat"><div class="lab">Rounds played <span class="ic" data-ic="flag"></span></div><div class="val" id="c-rounds">0</div><div class="foot">Across all profiles</div></div>
+        <div class="crm-stat"><div class="lab">Lifetime value <span class="ic" data-ic="wallet"></span></div><div class="val" id="c-ltv">SAR 0</div><div class="foot">Bookings, F&amp;B, retail</div></div>
+      </section>
+
+      <section class="card">
+        <div class="list-toolbar">
+          <div class="seg" role="group" aria-label="Customer type">
+            <button data-type="all" aria-pressed="true">Everyone <span class="n" id="n-all">0</span></button>
+            <button data-type="member" aria-pressed="false">Members <span class="n" id="n-mem">0</span></button>
+            <button data-type="guest" aria-pressed="false">Guests <span class="n" id="n-guest">0</span></button>
+          </div>
+          <div class="list-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" placeholder="Search name, email, phone, or reference" aria-label="Search customers"></div>
+          <select class="sortsel" id="sort" aria-label="Sort customers"><option value="ltv">Lifetime value</option><option value="rounds">Rounds</option><option value="name">Name</option><option value="joined">Recently joined</option></select>
+        </div>
+        <div class="table-wrap" style="border:0;border-radius:0">
+          <table>
+            <thead><tr><th>Customer</th><th>Contact</th><th>Tier &amp; tags</th><th class="num">Rounds</th><th class="num">Lifetime</th><th>Joined</th><th></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<script src="../assets/demo.js"></script>
+<script>
+const D = window.Demo;
+D.mount({ active: "customers" });
+D.$$("[data-ic]").forEach(el => el.innerHTML = D.icon(el.dataset.ic));
+let type = "all", q = "", sort = "ltv";
+
+function renderStats() {
+  const members = D.state.customers.filter(c => c.tier !== "Guest");
+  D.$("#c-total").textContent = D.state.customers.length;
+  D.$("#c-guests").textContent = (D.state.customers.length - members.length) + " guests";
+  D.$("#c-members").textContent = members.length;
+  D.$("#c-rounds").textContent = D.state.customers.reduce((s, c) => s + c.rounds, 0);
+  D.$("#c-ltv").textContent = D.money(D.state.customers.reduce((s, c) => s + c.lifetime, 0));
+  D.$("#n-all").textContent = D.state.customers.length;
+  D.$("#n-mem").textContent = members.length;
+  D.$("#n-guest").textContent = D.state.customers.length - members.length;
+}
+
+function list() {
+  let rows = [...D.state.customers];
+  if (type === "member") rows = rows.filter(c => c.tier !== "Guest");
+  if (type === "guest") rows = rows.filter(c => c.tier === "Guest");
+  if (q) rows = rows.filter(c => (c.name + " " + c.email + " " + c.phone + " " + c.id + " " + c.company).toLowerCase().includes(q));
+  if (sort === "ltv") rows.sort((a, b) => b.lifetime - a.lifetime);
+  if (sort === "rounds") rows.sort((a, b) => b.rounds - a.rounds);
+  if (sort === "name") rows.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "joined") rows.sort((a, b) => b.joined.localeCompare(a.joined));
+  return rows;
+}
+
+function render() {
+  renderStats();
+  const rows = list();
+  D.$("#tbody").innerHTML = rows.map(c => '<tr class="crow" data-c="' + c.id + '" tabindex="0"><td><div class="cust-cell"><span class="avatar-sm">' + D.initials(c.name) + '</span><div><b>' + D.esc(c.name) + '</b><small>' + c.id + '</small></div></div></td><td class="contact"><b>' + D.esc(c.email) + '</b><small>' + D.esc(c.phone) + '</small></td><td><span class="tier ' + c.tier + '">' + c.tier + '</span> ' + c.tags.map(t => '<span class="tag">' + D.esc(t) + '</span>').join("") + '</td><td class="num">' + c.rounds + '</td><td class="num"><b>' + D.money(c.lifetime) + '</b></td><td class="muted">' + new Date(c.joined + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + '</td><td><button class="slot-chev" aria-label="Open ' + D.esc(c.name) + '">' + D.icon("right") + '</button></td></tr>').join("") || '<tr><td colspan="7"><div class="emptycell">No customers match this search.</div></td></tr>';
+  D.$$("[data-c]").forEach(tr => {
+    const open = () => openProfile(D.customer(tr.dataset.c));
+    tr.addEventListener("click", open);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
+}
+
+D.$$("[data-type]").forEach(b => b.addEventListener("click", () => {
+  type = b.dataset.type;
+  D.$$("[data-type]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+D.$("#search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+D.$("#sort").addEventListener("change", e => { sort = e.target.value; render(); });
+D.$("#export").addEventListener("click", () => {
+  D.exportCSV("teegrid-customers.csv", [["ID", "Name", "Email", "Phone", "Tier", "Rounds", "Lifetime", "Balance", "Joined", "Tags"], ...list().map(c => [c.id, c.name, c.email, c.phone, c.tier, c.rounds, c.lifetime, c.balance, c.joined, c.tags.join("; ")])]);
+});
+D.$("#add-customer").addEventListener("click", addCustomer);
+
+function addCustomer() {
+  D.openModal({
+    title: "Add customer",
+    subtitle: "Create a member or guest profile.",
+    body: '<div class="grid grid-2"><div class="field" style="grid-column:1/-1"><label for="ac-name">Full name</label><input id="ac-name" class="input" placeholder="e.g. Nawaf Al-Rashid" autocomplete="off"></div>' +
+      '<div class="field"><label for="ac-email">Email</label><input id="ac-email" class="input" type="email" placeholder="name@example.com"></div>' +
+      '<div class="field"><label for="ac-phone">Phone</label><input id="ac-phone" class="input" placeholder="+966 5X XXX XXXX"></div>' +
+      '<div class="field"><label for="ac-tier">Membership</label><select id="ac-tier" class="input"><option>Guest</option><option>Social</option><option>Silver</option><option>Gold</option><option>Platinum</option><option>Corporate</option></select></div>' +
+      '<div class="field"><label for="ac-company">Company</label><input id="ac-company" class="input" placeholder="Optional"></div></div><p class="tiny muted" style="margin-top:9px">Profiles are shared across tee sheet, POS, events, and reporting.</p>',
+    foot: '<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ac-save">Create profile</button>'
+  });
+  setTimeout(() => D.$("#ac-name").focus(), 80);
+  D.$("#ac-save").addEventListener("click", () => {
+    const name = D.$("#ac-name").value.trim();
+    if (!name) { D.toast("A name is required"); D.$("#ac-name").focus(); return; }
+    const c = {
+      id: "C-" + (1001 + D.state.customers.length), name,
+      email: D.$("#ac-email").value.trim() || name.toLowerCase().replace(/[^a-z]+/g, ".") + "@example.com",
+      phone: D.$("#ac-phone").value.trim() || "+966 50 000 0000",
+      tier: D.$("#ac-tier").value, joined: D.today(), rounds: 0, handicap: "—",
+      lifetime: 0, balance: 0, company: D.$("#ac-company").value.trim(), tags: ["New profile"], notes: ""
+    };
+    D.state.customers.push(c);
+    D.state.audit.unshift({ id: "A" + Date.now(), at: new Date().toTimeString().slice(0, 5), actor: "Aisha Rahman", action: "Created customer " + c.name, target: "Customers" });
+    D.save(); D.closeModal(); render(); D.toast(c.name + " added · profile " + c.id);
+  });
+}
+
+function openProfile(c) {
+  if (!c) return;
+  const bookings = D.state.bookings.filter(b => b.customerId === c.id);
+  const orders = D.state.orders.filter(o => o.customerId === c.id);
+  const regs = D.state.registrations.filter(r => r.customerId === c.id);
+  const renew = new Date(c.joined + "T12:00:00");
+  renew.setFullYear(renew.getFullYear() + 1);
+  D.openDrawer({
+    kicker: "Customer · " + c.id,
+    title: c.tier + " profile",
+    body: '<div class="profile-head"><span class="avatar-lg">' + D.initials(c.name) + '</span><div><h3>' + D.esc(c.name) + '</h3><small>' + D.esc(c.company || "Individual member") + ' · joined ' + new Date(c.joined + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + '</small><div style="margin-top:5px"><span class="tier ' + c.tier + '">' + c.tier + '</span> ' + c.tags.map(t => '<span class="tag">' + D.esc(t) + '</span>').join("") + '</div></div></div>' +
+      '<div class="profile-grid"><div class="pcell"><div class="l">Rounds</div><div class="v">' + c.rounds + '</div></div><div class="pcell"><div class="l">Handicap</div><div class="v">' + c.handicap + '</div></div><div class="pcell"><div class="l">Lifetime value</div><div class="v" style="font-size:15px">' + D.money(c.lifetime) + '</div></div><div class="pcell"><div class="l">House balance</div><div class="v" style="font-size:15px">' + D.money(c.balance) + '</div></div></div>' +
+      '<div class="between" style="margin-bottom:7px"><span class="tiny muted">CONTACT</span><span class="tiny muted">Renews ' + renew.toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + '</span></div>' +
+      '<a class="list-row" href="mailto:' + D.esc(c.email) + '"><span class="stat-icon">' + D.icon("mail") + '</span><span class="grow"><b class="small">' + D.esc(c.email) + '</b><small class="tiny muted">Email</small></span>' + D.icon("up") + '</a>' +
+      '<a class="list-row" href="tel:' + c.phone.replace(/\s/g, "") + '"><span class="stat-icon">' + D.icon("phone") + '</span><span class="grow"><b class="small">' + D.esc(c.phone) + '</b><small class="tiny muted">Phone</small></span>' + D.icon("up") + '</a>' +
+      '<div class="divider"></div><div class="between"><span class="tiny muted">RECENT ACTIVITY</span><span class="tiny muted">' + bookings.length + ' bookings · ' + orders.length + ' orders</span></div>' +
+      (bookings.slice(-3).reverse().map(b => '<div class="act-row"><span class="stat-icon">' + D.icon("calendar") + '</span><span class="grow"><b>' + D.dayLabel(b.date) + ' · ' + D.timeLabel(b.time) + ' · ' + b.course + '</b><small>' + b.ref + ' · ' + b.players + ' players · ' + b.status + '</small></span><span class="amt">' + D.money(b.total) + '</span></div>').join("") || '<p class="tiny muted" style="padding:8px 0">No bookings yet.</p>') +
+      (orders.slice(-2).reverse().map(o => '<div class="act-row"><span class="stat-icon">' + D.icon("bag") + '</span><span class="grow"><b>' + o.ref + ' · ' + o.items.length + ' items</b><small>' + o.method + ' · ' + o.time + '</small></span><span class="amt">' + D.money(o.total) + '</span></div>').join("") || '<p class="tiny muted" style="padding:8px 0">No store orders yet.</p>') +
+      '<div class="divider"></div><div class="tiny muted">NOTES</div><p class="small" style="margin-top:3px;color:var(--ink-soft)">' + D.esc(c.notes || "No notes yet. Capture preferences, allergies, or a warm introduction for the team.") + '</p>',
+    foot: '<button class="btn btn-primary" onclick="Demo.quickBooking()">New booking</button><button class="btn btn-ghost" id="add-note">Add note</button><button class="btn btn-ghost" id="msg-customer">Message</button>'
+  });
+  const msg = D.$("#msg-customer");
+  if (msg) msg.addEventListener("click", () => D.toast("Message drafted to " + c.name.split(" ")[0]));
+  const an = D.$("#add-note");
+  if (an) an.addEventListener("click", () => {
+    D.openModal({ title: "Add profile note", subtitle: c.name, body: '<div class="field"><label for="pn">Note</label><textarea id="pn" class="input" placeholder="Preferences, allergies, caddie requests…"></textarea></div>', foot: '<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="pn-save">Save note</button>' });
+    D.$("#pn-save").addEventListener("click", () => {
+      const v = D.$("#pn").value.trim();
+      if (v) { c.notes = (c.notes ? c.notes + " " : "") + v; D.save(); D.toast("Note saved to " + c.name); D.closeModal(); }
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
