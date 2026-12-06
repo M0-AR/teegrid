@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeeGrid — Run the whole club from one living surface</title>
+<meta name="description" content="Tee sheet, point of sale, members, and a real double-entry ledger — composed into one calm, beautiful club operating system. Explore the working TeeGrid demo.">
+<meta name="theme-color" content="#0b3b2e">
+<meta property="og:title" content="TeeGrid — the living club operating system">
+<meta property="og:description" content="Run the whole club from one living surface. Explore the working demo: tee sheet, POS, members, reports, and a balanced ledger.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://m0-ar.github.io/teegrid/">
+<meta property="og:image" content="https://m0-ar.github.io/teegrid/assets/screenshots/dashboard-poster.png">
+<meta property="og:site_name" content="TeeGrid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TeeGrid — the living club operating system">
+<meta name="twitter:description" content="Run the whole club from one living surface. Explore the working demo.">
+<meta name="twitter:image" content="https://m0-ar.github.io/teegrid/assets/screenshots/dashboard-poster.png">
+<link rel="canonical" href="https://m0-ar.github.io/teegrid/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/screenshots/tour-dashboard-720.webp" imagesrcset="assets/screenshots/tour-dashboard-720.webp 720w, assets/screenshots/tour-dashboard.webp 1440w" imagesizes="(max-width:1060px) 92vw, 560px" type="image/webp">
+<link rel="stylesheet" href="assets/demo.css">
+<link rel="stylesheet" href="assets/showcase.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="s-body">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.5 8.5 2-2M11 6l1.5 2.5M15.5 7l.5 3M18 11.5l-2.5 1M17 16l-3 .5M13 19l-1.5-2.5M8.5 17.5 8 14.5M6 13l2.5-1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-workflow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4c4-2 8 2 14 0v8c-6 2-10-2-14 0"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+
+<header class="s-head">
+  <div class="s-container s-head-inner">
+    <a class="s-brand" href="index.html" aria-label="TeeGrid home">
+      <span class="s-brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg></span>
+      TeeGrid
+    </a>
+    <nav class="s-nav" aria-label="Primary">
+      <a href="#platform">Platform</a>
+      <a href="#operations">Operations</a>
+      <a href="#tour">Tour</a>
+      <a href="#game">Play</a>
+      <a href="#academy">Academy</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <a class="btn btn-primary btn-sm s-head-cta" href="demo/dashboard.html">Enter demo club <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <button class="s-menu-btn" id="s-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="s-mobile-nav">
+      <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+    </button>
+  </div>
+  <div class="s-mobile-nav" id="s-mobile-nav">
+    <div class="s-container">
+      <a href="#platform">Platform</a>
+      <a href="#operations">Operations</a>
+      <a href="#tour">Tour</a>
+      <a href="#game">Play the course</a>
+      <a href="#academy">Academy</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#security">Security</a>
+      <a class="btn btn-primary" href="demo/dashboard.html">Enter demo club</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s-hero">
+    <div class="s-container s-hero-grid">
+      <div class="reveal">
+        <span class="s-badge"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> The 2026 club operating system</span>
+        <h1>Run the whole club from one <em>living<svg viewBox="0 0 240 18" fill="none" aria-hidden="true"><path d="M3 12C58 4 146 2 237 9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></em> surface.</h1>
+        <p class="s-hero-lede">Tee sheet, point of sale, members, and a real double-entry ledger — composed into one calm, beautiful system your team will actually love.</p>
+        <div class="s-cta-row">
+          <a class="btn btn-primary s-btn-lg" href="demo/dashboard.html">Enter the demo club <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <button class="btn btn-ghost s-btn-lg" id="watch-tour" type="button"><span class="s-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span> Watch the 34s tour</button>
+        </div>
+        <div class="s-trust">
+          <span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Double-entry ledger</span>
+          <span><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> Arabic-first · RTL</span>
+          <span><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg> Per-manager workspaces</span>
+        </div>
+        <p class="s-note">No signup. Demo data stays in your browser.</p>
+      </div>
+
+      <div class="s-hero-visual reveal">
+        <div class="s-shot">
+          <div class="s-shot-bar"><i class="s-dot"></i><i class="s-dot"></i><i class="s-dot"></i><span class="s-url">Riyadh Golf Club · dashboard</span></div>
+          <picture>
+            <source type="image/webp" srcset="assets/screenshots/tour-dashboard-720.webp 720w, assets/screenshots/tour-dashboard.webp 1440w" sizes="(max-width:1060px) 92vw, 560px">
+            <img src="assets/screenshots/dashboard-poster.png" width="1440" height="960" fetchpriority="high" alt="TeeGrid dashboard for Riyadh Golf Club showing revenue, tee bookings, customers, occupancy, and the live 3D course map.">
+          </picture>
+        </div>
+        <div class="s-float s-float-1"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><small>Ledger balanced</small><b>SAR 80,483 · both sides</b></div></div>
+        <div class="s-float s-float-2"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><small>On the course</small><b>6 groups · 21 players</b></div></div>
+        <div class="s-float s-float-3"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg><div><small>POS · synced</small><b>Every sale posts twice</b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="s-ticker" aria-hidden="true">
+    <div class="s-ticker-track">
+      <div class="s-ticker-half">
+        <span>Tee sheet <i></i></span><span>Point of sale <i></i></span><span>CRM <i></i></span><span>Double-entry ledger <i></i></span><span>Automations <i></i></span><span>Custom fields <i></i></span><span>3D course map <i></i></span><span>Arabic RTL <i></i></span><span>Events <i></i></span><span>Reports <i></i></span>
+      </div>
+      <div class="s-ticker-half">
+        <span>Tee sheet <i></i></span><span>Point of sale <i></i></span><span>CRM <i></i></span><span>Double-entry ledger <i></i></span><span>Automations <i></i></span><span>Custom fields <i></i></span><span>3D course map <i></i></span><span>Arabic RTL <i></i></span><span>Events <i></i></span><span>Reports <i></i></span>
+      </div>
+    </div>
+  </div>
+
+  <section class="s-sec" id="platform">
+    <div class="s-container">
+      <div class="s-sec-head reveal">
+        <div>
+          <p class="s-eyebrow">The platform</p>
+          <h2>Everything the club touches.<br><em>Nothing it doesn’t.</em></h2>
+        </div>
+        <p>Three surfaces, one calm operating rhythm — from the first tee time to the last receipt.</p>
+      </div>
+      <div class="s-features">
+        <article class="s-feature reveal">
+          <span class="s-feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <span class="s-feature-num" aria-hidden="true">01</span>
+          <h3>A tee sheet that thinks</h3>
+          <p>Drag a group, block a slot, check in four players, and reflow the day — without ever losing the thread.</p>
+          <div class="s-feature-foot"><span>Live capacity · check-in · waitlist</span><a href="demo/tee-sheet.html">Open tee sheet <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </article>
+        <article class="s-feature reveal">
+          <span class="s-feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>
+          <span class="s-feature-num" aria-hidden="true">02</span>
+          <h3>One source of truth</h3>
+          <p>Every green fee, cart, coffee, and membership posts to a real double-entry ledger, not a spreadsheet.</p>
+          <div class="s-feature-foot"><span>POS · VAT · house accounts</span><a href="demo/pos.html">Open POS <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </article>
+        <article class="s-feature reveal">
+          <span class="s-feature-icon"><svg class="ic" aria-hidden="true"><use href="#i-workflow"/></svg></span>
+          <span class="s-feature-num" aria-hidden="true">03</span>
+          <h3>A club that adapts</h3>
+          <p>Custom fields, automations, and per-manager workspaces make TeeGrid feel like it was built for your club.</p>
+          <div class="s-feature-foot"><span>Fields · workflows · layouts</span><a href="demo/settings.html">Open settings <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec s-ops" id="operations">
+    <div class="s-container s-ops-grid">
+      <div class="s-ops-copy reveal">
+        <p class="s-eyebrow">Live operations</p>
+        <h2>A morning brief<br><em>the whole team can read.</em></h2>
+        <p>Revenue, rounds, occupancy, and the next group on the tee — composed into one glance. The manager sees the club. The starter sees the next four groups. The owner sees the truth.</p>
+        <div class="s-ops-list">
+          <div class="s-ops-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div><b>Per-manager workspaces</b><small>Each role gets the layout it needs.</small></div></div>
+          <div class="s-ops-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span><div><b>A real financial pulse</b><small>Revenue, VAT, and trial balance in one ledger.</small></div></div>
+          <div class="s-ops-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-workflow"/></svg></span><div><b>Automations that wait for you</b><small>VIP arrivals and rain checks, handled.</small></div></div>
+        </div>
+        <div class="s-cta-row"><a class="btn btn-primary" href="demo/dashboard.html">Walk the morning brief <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      </div>
+
+      <div class="reveal">
+        <div class="s-mini" aria-label="Live dashboard preview">
+          <div class="s-mini-top">
+            <div><i class="s-dot"></i><i class="s-dot"></i><i class="s-dot"></i><span class="s-mini-title">Today · Riyadh Golf Club</span></div>
+            <span class="s-mini-live">Live</span>
+          </div>
+          <div class="s-mini-stats">
+            <div class="s-mini-stat"><small>Revenue</small><b>SAR 12,480</b><i>+18% vs last week</i></div>
+            <div class="s-mini-stat"><small>Rounds</small><b>96</b><i>72% occupancy</i></div>
+            <div class="s-mini-stat"><small>Open tee times</small><b>12</b><i>Next 18:10</i></div>
+          </div>
+          <div class="s-mini-chart">
+            <div class="s-mini-chart-top"><span>Revenue · last 12 days</span><b>+24.6%</b></div>
+            <svg viewBox="0 0 520 150" role="img" aria-label="Revenue trending upward over the last 12 days">
+              <defs><linearGradient id="s-spark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3b2e" stop-opacity=".18"/><stop offset="1" stop-color="#0b3b2e" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 120 C40 110, 60 80, 90 85 S140 110, 170 95 S220 55, 250 62 S300 92, 330 80 S380 40, 410 48 S460 30, 520 20 L520 150 L0 150 Z" fill="url(#s-spark)"/>
+              <path d="M0 120 C40 110, 60 80, 90 85 S140 110, 170 95 S220 55, 250 62 S300 92, 330 80 S380 40, 410 48 S460 30, 520 20" fill="none" stroke="#0b3b2e" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="s-mini-groups">
+            <div class="s-mini-groups-head"><span>Next groups</span><span>Players</span></div>
+            <div class="s-group-row"><time>08:10</time><span>Al-Harbi group</span><b>4</b></div>
+            <div class="s-group-row"><time>08:20</time><span>Riyadh Golf Society</span><b>3</b></div>
+            <div class="s-group-row"><time>08:30</time><span>Al-Qahtani group</span><b>4</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="tour">
+    <div class="s-container">
+      <div class="s-sec-head reveal">
+        <div>
+          <p class="s-eyebrow">Product tour</p>
+          <h2>Every screen,<br><em>the real thing.</em></h2>
+        </div>
+        <p>Captured from the working product — no mockups. Click through the surfaces your team touches every day.</p>
+      </div>
+
+      <div class="s-tour-tabs" role="tablist" aria-label="Product screens">
+        <button class="s-tour-tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="tour-panel" data-tour="dashboard">Dashboard</button>
+        <button class="s-tour-tab" role="tab" id="tab-tee-sheet" aria-selected="false" aria-controls="tour-panel" data-tour="tee-sheet">Tee sheet</button>
+        <button class="s-tour-tab" role="tab" id="tab-pos" aria-selected="false" aria-controls="tour-panel" data-tour="pos">Point of sale</button>
+        <button class="s-tour-tab" role="tab" id="tab-reports" aria-selected="false" aria-controls="tour-panel" data-tour="reports">Reports</button>
+        <button class="s-tour-tab" role="tab" id="tab-customers" aria-selected="false" aria-controls="tour-panel" data-tour="customers">Customers</button>
+        <button class="s-tour-tab" role="tab" id="tab-settings" aria-selected="false" aria-controls="tour-panel" data-tour="settings">Settings</button>
+      </div>
+
+      <div class="s-tour-stage" id="tour-panel" role="tabpanel" aria-labelledby="tab-dashboard">
+        <picture>
+          <source id="tour-source" type="image/webp" srcset="assets/screenshots/tour-dashboard-720.webp 720w, assets/screenshots/tour-dashboard.webp 1440w" sizes="(max-width:760px) 92vw, 1152px">
+          <img id="tour-img" src="assets/screenshots/dashboard-poster.png" width="1440" height="960" loading="lazy" alt="TeeGrid dashboard showing revenue, bookings, occupancy, and the live 3D course map.">
+        </picture>
+      </div>
+      <div class="s-tour-caption">
+        <div><h3 id="tour-title">The morning brief</h3><p id="tour-desc">Revenue, rounds, occupancy, and the living course map in one glance.</p></div>
+        <a class="s-tour-link" id="tour-link" href="demo/dashboard.html">Open this screen <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <div class="s-video-grid">
+        <div class="s-video-copy reveal">
+          <p class="s-eyebrow">See it move</p>
+          <h3>A day at the club, in 34 seconds.</h3>
+          <p>From the first check-in to the last receipt — captured in the working demo, not a concept video.</p>
+          <div class="s-cta-row"><button class="btn btn-primary" id="play-tour" type="button">Play the tour <svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button></div>
+        </div>
+        <div class="s-video-frame reveal">
+          <span class="s-video-badge">34 seconds</span>
+          <video id="tour-video" controls playsinline preload="none" poster="assets/screenshots/dashboard-poster.png" width="1440" height="960">
+            <source src="assets/teegrid-demo.mp4" type="video/mp4">
+            <source src="assets/video/teegrid-demo.webm" type="video/webm">
+            Your browser cannot play this video. <a href="assets/teegrid-demo.mp4">Download it instead</a>.
+          </video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-game" id="game" aria-labelledby="game-title">
+    <div class="s-game-grid">
+      <div class="s-game-copy reveal">
+        <p class="s-eyebrow">The living course</p>
+        <h2 id="game-title">Closest to the pin.<br><em>Play The Living Club.</em></h2>
+        <p>A real 3D hole, built with the same low-poly language as the live course map. Aim, hold for power, and land it close.</p>
+        <div class="s-game-steps">
+          <div class="s-step"><span class="s-step-num">1</span><span><b>Aim.</b> Drag the angle or use the arrow keys. The pin is 23 metres out.</span></div>
+          <div class="s-step"><span class="s-step-num">2</span><span><b>Charge.</b> Hold Swing — or Space — to build power, then release.</span></div>
+          <div class="s-step"><span class="s-step-num">3</span><span><b>Read it.</b> Your distance and best attempt are saved in this browser.</span></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="s-game-wrap" id="game-wrap">
+          <canvas id="game-canvas" role="img" aria-label="Low-poly 3D golf hole with a tee, fairway, green, and pin. Use the controls below to play closest to the pin."></canvas>
+          <div class="s-game-hud" aria-hidden="true">
+            <div class="s-hud-top">
+              <span class="s-hud-chip">Hole 9 · Par 3</span>
+              <span class="s-hud-chip">Best <b id="game-best">—</b></span>
+            </div>
+          </div>
+          <div class="s-game-result" id="game-result" role="status" aria-live="polite"></div>
+          <noscript><div class="s-game-noscript">Enable JavaScript to play the 3D hole. The rest of the demo still works.</div></noscript>
+        </div>
+        <div class="s-game-controls">
+          <div class="s-aim">
+            <label for="game-aim">Aim <span id="game-aim-value">0°</span></label>
+            <input id="game-aim" type="range" min="-20" max="20" step="1" value="0" aria-describedby="game-help">
+            <div class="s-power" aria-hidden="true"><i id="game-power"></i></div>
+          </div>
+          <button class="s-swing" id="game-swing" type="button">Hold to swing</button>
+        </div>
+        <div class="s-game-foot">
+          <span id="game-help">Shots <b id="game-shots">0</b> · Hold Swing or Space, release to shoot.</span>
+          <button id="game-reset" type="button">Reset ball</button>
+        </div>
+        <p class="s-sr" id="game-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="academy">
+    <div class="s-container s-academy-grid">
+      <div class="s-academy-copy reveal">
+        <p class="s-eyebrow">The Academy</p>
+        <h2>A learning loop that<br><em>actually sticks.</em></h2>
+        <p>Rules, rulings, and club operations in short cards. TeeGrid schedules each card with spaced repetition, so the team remembers what matters on the tee.</p>
+        <div class="s-academy-stats">
+          <div class="s-academy-stat"><b id="academy-due">8</b><small>Due now</small></div>
+          <div class="s-academy-stat"><b id="academy-streak">0</b><small>Day streak</small></div>
+          <div class="s-academy-stat"><b id="academy-retention">—</b><small>Retention</small></div>
+        </div>
+        <p class="s-academy-note"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Progress is saved in this browser. Nothing leaves the page.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="s-flash" id="academy-card">
+          <div class="s-flash-top"><span class="s-fc-tag" id="academy-tag">Golf rules</span><span class="s-fc-count" id="academy-count">Card 1 of 8</span></div>
+          <p class="s-fc-q" id="academy-q">How many clubs may a player carry during a round?</p>
+          <div class="s-fc-a" id="academy-a"><p id="academy-a-text"></p><span class="rule" id="academy-rule"></span></div>
+          <div class="s-fc-actions" id="academy-actions"><button class="btn btn-primary" id="academy-reveal" type="button">Reveal answer</button></div>
+          <div class="s-rate" id="academy-rate">
+            <button type="button" data-g="again">Again<small>1 min</small></button>
+            <button type="button" data-g="hard">Hard<small>1 day</small></button>
+            <button type="button" data-g="good">Good<small>3 days</small></button>
+            <button type="button" data-g="easy">Easy<small>7 days</small></button>
+          </div>
+          <div class="s-fc-done" id="academy-done">
+            <span class="big"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h3>Deck cleared.</h3>
+            <p id="academy-done-text">Every card is scheduled. Come back when the next one is due.</p>
+            <button class="btn btn-ghost" id="academy-restart" type="button">Start a fresh round</button>
+          </div>
+        </div>
+        <div class="s-flash-foot"><span id="academy-foot">Spaced repetition · 8 cards</span><button id="academy-reset" type="button">Reset progress</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="pricing">
+    <div class="s-container">
+      <div class="s-sec-head s-center reveal">
+        <p class="s-eyebrow">Pricing</p>
+        <h2>A calm price for the <em>whole club.</em></h2>
+        <p>No per-booking fees. No surprise modules. A calm, all-in-one platform that grows with the club.</p>
+      </div>
+      <div class="s-plans">
+        <article class="s-plan reveal">
+          <p class="s-plan-name">Fairway</p>
+          <div class="s-plan-price">SAR 1,900 <span>/ month</span></div>
+          <p class="s-plan-body">For nine-hole clubs and academies finding their rhythm.</p>
+          <ul>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Tee sheet &amp; bookings</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> POS + ledger</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Up to 1,500 customers</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> 2 team roles</li>
+          </ul>
+          <a class="btn btn-ghost" href="demo/dashboard.html">Explore the demo</a>
+        </article>
+        <article class="s-plan featured reveal">
+          <span class="s-plan-badge">Most loved</span>
+          <p class="s-plan-name">Championship</p>
+          <div class="s-plan-price">SAR 3,900 <span>/ month</span></div>
+          <p class="s-plan-body">The full club operating system, composed for daily play.</p>
+          <ul>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Everything in Fairway</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> 3D live course map</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Custom fields &amp; automations</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Per-manager workspaces</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Arabic &amp; English</li>
+          </ul>
+          <a class="btn btn-brass" href="demo/dashboard.html">Enter the demo club</a>
+        </article>
+        <article class="s-plan reveal">
+          <p class="s-plan-name">Portfolio</p>
+          <div class="s-plan-price">Custom</div>
+          <p class="s-plan-body">For management groups running multiple clubs and courses.</p>
+          <ul>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Multi-club rollups</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> SSO &amp; SCIM</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Advanced audit exports</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Dedicated success</li>
+          </ul>
+          <a class="btn btn-ghost" href="#final">Talk to us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="security">
+    <div class="s-container s-security reveal">
+      <div class="s-security-copy">
+        <p class="s-eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Security</p>
+        <h2>Quietly <em>serious.</em></h2>
+        <p>Isolation, sessions, roles, and an audit trail that cannot be quietly rewritten.</p>
+      </div>
+      <div class="s-sec-grid">
+        <div class="s-sec-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span><div><b>Row-level isolation</b><small>Every query is scoped to one club. Fail-closed by default.</small></div></div>
+        <div class="s-sec-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><div><b>Rotating sessions</b><small>Short-lived access tokens, single-use refresh tokens.</small></div></div>
+        <div class="s-sec-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></span><div><b>Role-aware by design</b><small>Seven roles from owner to limited viewer.</small></div></div>
+        <div class="s-sec-item"><span class="s-ic-box"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div><b>Append-only audit</b><small>A hash-chained record of every meaningful change.</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="final">
+    <div class="s-container">
+      <div class="s-final reveal">
+        <svg class="ic ic-spark" aria-hidden="true"><use href="#i-spark"/></svg>
+        <h2>Give the club a surface<br><em>it deserves.</em></h2>
+        <p>Open the demo club and walk the whole day — tee sheet, shop, members, and ledger.</p>
+        <div class="s-cta-row">
+          <a class="btn btn-brass s-btn-lg" href="demo/dashboard.html">Enter the demo club <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost s-btn-lg s-btn-light" href="#game">Play closest to the pin <svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></a>
+        </div>
+        <p class="s-note">Demo data is local to your browser. Reset it anytime from Settings.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="s-footer">
+  <div class="s-container">
+    <div class="s-footer-grid">
+      <div>
+        <a class="s-brand" href="index.html"><span class="s-brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg></span>TeeGrid</a>
+        <p>The living operating system for modern golf clubs. Designed in Riyadh for clubs everywhere.</p>
+      </div>
+      <nav class="s-footer-links" aria-label="Footer">
+        <a href="#platform">Platform</a>
+        <a href="#tour">Tour</a>
+        <a href="#game">Play</a>
+        <a href="#academy">Academy</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#security">Security</a>
+        <a href="demo/dashboard.html">Demo</a>
+        <a href="https://github.com/M0-AR/teegrid">Source</a>
+        <a href="https://github.com/M0-AR/teegrid/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+    <p class="s-copy">© 2026 TeeGrid · Riyadh, Saudi Arabia</p>
+  </div>
+</footer>
+
+<script type="module" src="assets/showcase.js"></script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Point of sale · TeeGrid Demo</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+.pos-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(315px,.85fr);gap:12px;align-items:start}
+.shelf{padding:12px 13px}
+.shelf-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.shelf-search{position:relative;flex:1}
+.shelf-search svg{position:absolute;left:9px;top:9px;width:14px;height:14px;color:var(--moss)}
+.shelf-search input{height:34px;width:100%;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:11px;padding:0 10px 0 30px}
+.shelf-count{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);font-weight:800;white-space:nowrap}
+.cats{display:flex;gap:3px;overflow:auto;padding-bottom:2px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{height:27px;padding:0 9px;border-radius:6px;border:0;background:transparent;color:var(--ink-soft);font-size:9px;font-weight:700;white-space:nowrap}
+.cat:hover{background:rgba(11,59,46,.05)}
+.cat[aria-pressed="true"]{background:var(--pine);color:#fbf8f1}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.prod{text-align:left;border:1px solid var(--line);background:var(--paper-soft);border-radius:11px;padding:9px;min-height:108px;display:flex;flex-direction:column;transition:transform .15s,border .15s,box-shadow .15s;position:relative}
+.prod:hover{transform:translateY(-2px);border-color:rgba(11,59,46,.28);box-shadow:0 16px 30px -24px rgba(11,59,46,.5)}
+.prod:active{transform:none}
+.prod .pic{width:25px;height:25px;border-radius:7px;background:var(--paper-deep);display:grid;place-items:center;color:var(--pine);margin-bottom:7px}
+.prod .pic svg{width:13px;height:13px}
+.prod b{font-size:9.5px;line-height:1.3;font-weight:700;display:block;min-height:24px}
+.prod .catl{font-size:7px;color:var(--moss);margin-top:3px;letter-spacing:.03em}
+.prod .foot{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:auto;padding-top:6px}
+.prod .price{font-size:9.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.prod .stock{font-size:6.5px;color:var(--moss)}
+.prod .plus{position:absolute;right:7px;bottom:7px;width:17px;height:17px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.prod:hover .plus,.prod:focus-visible .plus{opacity:1}
+.prod .plus svg{width:9px;height:9px}
+.prod.oos{opacity:.45;cursor:not-allowed}
+.cart{position:sticky;top:74px;display:flex;flex-direction:column;max-height:calc(100vh - 90px);min-height:420px}
+.cart-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.cart-head .ct{display:flex;align-items:center;gap:8px}
+.cart-head .ci{width:27px;height:27px;border-radius:8px;background:rgba(200,162,74,.16);color:#7c5f18;display:grid;place-items:center}
+.cart-head .ci svg{width:14px;height:14px}
+.cart-head h2{font-family:var(--display);font-size:17px;font-weight:500}
+.cart-head small{font-size:8px;color:var(--moss);display:block}
+.cart-body{overflow:auto;padding:10px 14px;flex:1;min-height:120px}
+.cart-empty{text-align:center;padding:30px 10px;color:var(--moss)}
+.cart-empty .ce{width:54px;height:54px;border-radius:50%;background:var(--paper-deep);display:grid;place-items:center;margin:0 auto 9px;color:var(--moss)}
+.cart-empty .ce svg{width:23px;height:23px}
+.cart-empty b{font-family:var(--display);font-size:17px;color:var(--ink-soft);font-weight:500;display:block}
+.cart-empty p{font-size:9px;margin-top:3px}
+.citem{display:flex;gap:7px;padding:7px 0;border-bottom:1px solid rgba(19,34,27,.07)}
+.citem:last-child{border-bottom:0}
+.citem .grow{flex:1;min-width:0}
+.citem b{font-size:9px;display:block;line-height:1.3}
+.citem small{font-size:7.5px;color:var(--moss);display:block;margin-top:1px}
+.qty{display:flex;align-items:center;gap:1px;border:1px solid var(--line);border-radius:5px;height:20px;margin-top:4px;width:fit-content}
+.qty button{width:17px;height:18px;border:0;background:transparent;color:var(--ink-soft);font-size:11px;line-height:1;display:grid;place-items:center}
+.qty span{font-size:8px;font-weight:800;min-width:15px;text-align:center}
+.citem .amt{font-size:9px;font-weight:800;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.citem .rm{border:0;background:transparent;color:var(--clay);font-size:7px}
+.cart-opts{padding:9px 14px;border-top:1px solid var(--line)}
+.cart-opts .field{gap:3px;margin-bottom:7px}
+.cart-opts .input{height:31px;font-size:10px}
+.cart-opts textarea.input{min-height:45px;font-size:10px}
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pay{height:27px;border:1px solid var(--line);background:var(--paper);border-radius:6px;font-size:8px;font-weight:700;color:var(--ink-soft)}
+.pay[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fbf8f1}
+.pay:disabled{opacity:.4;cursor:not-allowed}
+.totals{padding:9px 14px;border-top:1px solid var(--line);background:rgba(239,232,216,.3)}
+.trow{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-soft);padding:2px 0}
+.trow.total{font-size:12px;font-weight:800;color:var(--ink);padding-top:5px;margin-top:3px;border-top:1px dashed var(--line)}
+.charge{padding:10px 14px 12px}
+.charge .btn{width:100%;height:39px;font-size:11px}
+.recent{margin-top:12px}
+.recent-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.recent-head h2{font-family:var(--display);font-size:19px;font-weight:500}
+.recent-head p{font-size:9px;color:var(--moss);margin-top:1px}
+.receipt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;background:#fff;border:1px dashed var(--line-strong);border-radius:9px;padding:14px}
+.receipt h3{font-family:var(--display);font-size:20px;text-align:center;font-weight:500}
+.receipt .sub{text-align:center;font-size:7.5px;color:var(--moss);margin-top:2px}
+.receipt table{min-width:0;font-size:9px;margin-top:10px}
+.receipt th,.receipt td{padding:4px 3px;background:transparent}
+.receipt .line{border-top:1px dashed var(--line-strong);margin:8px 0}
+.receipt .rt{display:flex;justify-content:space-between;font-size:9px;padding:2px 0}
+.receipt .rt.big{font-size:12px;font-weight:800;border-top:1px dashed var(--line-strong);margin-top:4px;padding-top:5px}
+.receipt .thanks{text-align:center;font-size:8px;color:var(--moss);margin-top:10px}
+.pay-note{font-size:7.5px;color:var(--moss);margin-top:5px;min-height:11px}
+@media(max-width:1080px){.pos-grid{grid-template-columns:minmax(0,1fr)}.cart{position:static;max-height:none}.products{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.products{grid-template-columns:1fr 1fr}.shelf-count{display:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Primary"></aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main">
+      <section class="page-head">
+        <div>
+          <div class="kicker">Front desk</div>
+          <h1>Point of sale</h1>
+          <p>Green fees, carts, coffee, and everything after the round.</p>
+        </div>
+        <div class="head-actions"><button class="btn btn-ghost" id="new-order">New order</button></div>
+      </section>
+
+      <section class="pos-grid">
+        <article class="card shelf">
+          <div class="shelf-top">
+            <div class="shelf-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="shelf-search" placeholder="Search the shelf" aria-label="Search products"></div>
+            <span class="shelf-count" id="shelf-count">14 products</span>
+          </div>
+          <div class="cats" role="group" aria-label="Product category">
+            <button class="cat" data-cat="All" aria-pressed="true">All</button>
+            <button class="cat" data-cat="Golf" aria-pressed="false">Green fees</button>
+            <button class="cat" data-cat="Retail" aria-pressed="false">Retail</button>
+            <button class="cat" data-cat="Food" aria-pressed="false">Food &amp; drink</button>
+            <button class="cat" data-cat="Academy" aria-pressed="false">Academy</button>
+          </div>
+          <div class="products" id="products"></div>
+        </article>
+
+        <aside class="card cart" aria-label="Current order">
+          <div class="cart-head">
+            <div class="ct"><span class="ci" id="cart-ic"></span><div><h2>Current order</h2><small id="cart-sub">0 items</small></div></div>
+            <span class="pill brass" id="cart-total-pill">SAR 0</span>
+          </div>
+          <div class="cart-body" id="cart-body"></div>
+          <div class="cart-opts">
+            <div class="field"><label for="pos-customer">Attach customer</label><select class="input" id="pos-customer"><option value="">Walk-in guest</option></select></div>
+            <div class="field"><label for="pos-notes">Notes</label><textarea class="input" id="pos-notes" placeholder="Allergies, delivery, special instructions…"></textarea></div>
+            <div class="field"><label>Payment method</label><div class="pays" role="group" aria-label="Payment method">
+              <button class="pay" data-pay="Card" aria-pressed="true">Card</button>
+              <button class="pay" data-pay="Cash" aria-pressed="false">Cash</button>
+              <button class="pay" data-pay="Apple Pay" aria-pressed="false">Apple Pay</button>
+              <button class="pay" data-pay="STC Pay" aria-pressed="false">STC Pay</button>
+              <button class="pay" data-pay="Transfer" aria-pressed="false">Transfer</button>
+              <button class="pay" data-pay="House account" aria-pressed="false" id="house-pay">House account</button>
+            </div><div class="pay-note" id="pay-note">Walk-in guest · card or cash</div></div>
+          </div>
+          <div class="totals">
+            <div class="trow"><span>Subtotal</span><span id="t-sub">SAR 0</span></div>
+            <div class="trow"><span>VAT · 15%</span><span id="t-vat">SAR 0</span></div>
+            <div class="trow total"><span>Total</span><span id="t-total">SAR 0</span></div>
+          </div>
+          <div class="charge"><button class="btn btn-primary" id="charge" disabled>Charge SAR 0</button></div>
+        </aside>
+      </section>
+
+      <section class="card recent">
+        <div class="recent-head"><div><div class="kicker">Today</div><h2>Recent orders</h2><p id="recent-sub">0 orders · SAR 0 collected</p></div><span class="pill" id="recent-pill">0</span></div>
+        <div class="table-wrap" style="border:0;border-radius:0">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+            <tbody id="recent-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<script src="../assets/demo.js"></script>
+<script>
+const D = window.Demo;
+D.mount({ active: "pos" });
+D.$("#cart-ic").innerHTML = D.icon("receipt");
+let cat = "All", q = "", cart = [], pay = "Card", customerId = "";
+const CART_KEY = "teegrid.pos.cart.v1";
+try { cart = JSON.parse(sessionStorage.getItem(CART_KEY) || "[]"); } catch (e) { cart = []; }
+
+const productById = id => D.state.products.find(p => p.id === id);
+D.$("#pos-customer").innerHTML = '<option value="">Walk-in guest</option>' + D.state.customers.filter(c => c.tier !== "Guest").map(c => '<option value="' + c.id + '">' + D.esc(c.name) + ' · ' + c.tier + '</option>').join("");
+D.$("#pos-customer").addEventListener("change", e => {
+  customerId = e.target.value;
+  const c = D.customer(customerId);
+  if (c) {
+    D.$("#pay-note").textContent = c.name + " · " + c.tier + " member" + (c.balance ? " · SAR " + c.balance + " on account" : "");
+    D.$("#house-pay").disabled = false;
+  } else {
+    D.$("#pay-note").textContent = "Walk-in guest · card or cash";
+    D.$("#house-pay").disabled = true;
+    if (pay === "House account") setPay("Card");
+  }
+});
+D.$("#house-pay").disabled = true;
+
+function setPay(p) {
+  pay = p;
+  D.$$("[data-pay]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pay === p)));
+}
+D.$$("[data-pay]").forEach(b => b.addEventListener("click", () => { if (!b.disabled) setPay(b.dataset.pay); }));
+D.$$("[data-cat]").forEach(b => b.addEventListener("click", () => {
+  cat = b.dataset.cat;
+  D.$$("[data-cat]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderProducts();
+}));
+D.$("#shelf-search").addEventListener("input", e => { q = e.target.value.toLowerCase(); renderProducts(); });
+D.$("#new-order").addEventListener("click", clearCart);
+
+function renderProducts() {
+  const list = D.state.products.filter(p => (cat === "All" || p.cat === cat) && (!q || (p.name + " " + p.cat).toLowerCase().includes(q)));
+  D.$("#shelf-count").textContent = list.length + " products";
+  D.$("#products").innerHTML = list.map(p => {
+    const stock = p.stock > 100 ? "Unlimited" : p.stock + " in stock";
+    return '<button class="prod" data-add="' + p.id + '" aria-label="Add ' + D.esc(p.name) + ' to order"><span class="pic">' + D.icon(p.icon) + '</span><b>' + D.esc(p.name) + '</b><span class="catl">' + p.cat + '</span><span class="foot"><span class="price">' + D.money(p.price) + '</span><span class="stock">' + stock + '</span></span><span class="plus">' + D.icon("plus") + '</span></button>';
+  }).join("") || '<div class="empty" style="grid-column:1/-1">No products match.</div>';
+  D.$$("[data-add]").forEach(b => b.addEventListener("click", () => addItem(b.dataset.add)));
+}
+
+function addItem(id) {
+  const line = cart.find(x => x.id === id);
+  if (line) line.qty++;
+  else cart.push({ id, qty: 1 });
+  saveCart(); renderCart();
+}
+function saveCart() {
+  try { sessionStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+}
+function changeQty(id, delta) {
+  const line = cart.find(x => x.id === id);
+  if (!line) return;
+  line.qty += delta;
+  if (line.qty <= 0) cart = cart.filter(x => x.id !== id);
+  saveCart(); renderCart();
+}
+function clearCart() {
+  cart = [];
+  customerId = "";
+  D.$("#pos-customer").value = "";
+  D.$("#pos-notes").value = "";
+  setPay("Card");
+  saveCart(); renderCart();
+  D.toast("New order started");
+}
+function totals() {
+  const sub = cart.reduce((s, l) => s + productById(l.id).price * l.qty, 0);
+  const vat = Math.round(sub * .15);
+  return { sub, vat, total: sub + vat, count: cart.reduce((s, l) => s + l.qty, 0) };
+}
+
+function renderCart() {
+  const t = totals();
+  D.$("#cart-sub").textContent = t.count + " item" + (t.count === 1 ? "" : "s");
+  D.$("#cart-total-pill").textContent = D.money(t.total);
+  D.$("#t-sub").textContent = D.money(t.sub);
+  D.$("#t-vat").textContent = D.money(t.vat);
+  D.$("#t-total").textContent = D.money(t.total);
+  D.$("#charge").textContent = "Charge " + D.money(t.total);
+  D.$("#charge").disabled = !cart.length;
+  if (!cart.length) {
+    D.$("#cart-body").innerHTML = '<div class="cart-empty"><span class="ce">' + D.icon("bag") + '</span><b>The cart is empty.</b><p>Add something from the shelf.</p></div>';
+    return;
+  }
+  D.$("#cart-body").innerHTML = cart.map(l => {
+    const p = productById(l.id);
+    return '<div class="citem"><span class="avatar-sm" style="border-radius:7px">' + D.icon(p.icon) + '</span><span class="grow"><b>' + D.esc(p.name) + '</b><small>' + D.money(p.price) + ' each</small><span class="qty"><button data-minus="' + p.id + '" aria-label="Decrease quantity">−</button><span>' + l.qty + '</span><button data-plus="' + p.id + '" aria-label="Increase quantity">+</button></span></span><span class="amt">' + D.money(p.price * l.qty) + '<button class="rm" data-remove="' + p.id + '">Remove</button></span></div>';
+  }).join("");
+  D.$$("[data-minus]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.minus, -1)));
+  D.$$("[data-plus]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.plus, 1)));
+  D.$$("[data-remove]").forEach(b => b.addEventListener("click", () => { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); renderCart(); }));
+}
+
+function renderRecent() {
+  const list = D.state.orders.filter(o => o.date === D.today()).sort((a, b) => b.time.localeCompare(a.time));
+  const paid = list.filter(o => o.status === "paid");
+  const sum = paid.reduce((s, o) => s + o.total, 0);
+  D.$("#recent-sub").textContent = list.length + " orders · " + D.money(sum) + " collected";
+  D.$("#recent-pill").textContent = paid.length + " paid";
+  D.$("#recent-body").innerHTML = list.map(o => '<tr data-order="' + o.id + '" style="cursor:pointer"><td><b class="mono">' + o.ref + '</b><div class="tiny muted">' + o.time + '</div></td><td>' + D.esc(o.customerName) + '</td><td>' + o.items.reduce((s, i) => s + i.qty, 0) + '</td><td><span class="pill grey">' + o.method + '</span></td><td>' + (o.status === "refunded" ? '<span class="pill clay">Refunded</span>' : '<span class="pill green">Paid</span>') + '</td><td class="num"><b>' + D.money(o.total) + '</b></td><td><button class="slot-chev" aria-label="Open receipt">' + D.icon("right") + '</button></td></tr>').join("") || '<tr><td colspan="7"><div class="empty">No orders yet today. Charge the first order to see it here.</div></td></tr>';
+  D.$$("[data-order]").forEach(tr => {
+    tr.addEventListener("click", () => openReceipt(D.state.orders.find(o => o.id === tr.dataset.order)));
+    tr.addEventListener("keydown", e => { if (e.key === "Enter") openReceipt(D.state.orders.find(o => o.id === tr.dataset.order)); });
+  });
+}
+
+D.$("#charge").addEventListener("click", charge);
+function charge() {
+  if (!cart.length) return;
+  const t = totals();
+  const c = D.customer(customerId);
+  const now = new Date();
+  const order = {
+    id: "o" + Date.now(), ref: "POS-" + Math.floor(7200 + Math.random() * 700), customerId: customerId || null,
+    customerName: c ? c.name : "Walk-in guest", items: cart.map(l => { const p = productById(l.id); return { id: p.id, name: p.name, price: p.price, qty: l.qty }; }),
+    subtotal: t.sub, vat: t.vat, total: t.total, method: pay, status: "paid", time: now.toTimeString().slice(0, 5), date: D.today()
+  };
+  D.state.orders.push(order);
+  cart.forEach(l => { const p = productById(l.id); if (p.stock < 900) p.stock = Math.max(0, p.stock - l.qty); });
+  if (pay === "House account" && c) c.balance += order.total;
+  D.state.audit.unshift({ id: "A" + Date.now(), at: order.time, actor: "Aisha Rahman", action: "Charged " + order.ref + " · " + D.money(order.total), target: "POS" });
+  D.save();
+  cart = [];
+  customerId = "";
+  D.$("#pos-customer").value = "";
+  D.$("#pos-notes").value = "";
+  setPay("Card");
+  saveCart();
+  renderCart(); renderProducts(); renderRecent();
+  openReceipt(order, true);
+}
+
+function openReceipt(o, fresh) {
+  if (!o) return;
+  const c = D.customer(o.customerId);
+  D.openModal({
+    title: fresh ? "Payment successful" : "Receipt " + o.ref,
+    subtitle: o.customerName + " · " + o.date + " " + o.time,
+    body: '<div class="receipt"><h3>' + D.esc(D.state.tenant.name) + '</h3><div class="sub">' + D.esc(D.state.tenant.address) + '<br>VAT No. 310000000000003 · CR 1010000000</div><div class="line"></div><div style="display:flex;justify-content:space-between"><span>' + o.ref + '</span><span>' + o.time + '</span></div><table><tbody>' + o.items.map(i => '<tr><td>' + i.qty + ' × ' + D.esc(i.name) + '</td><td class="num">' + D.money(i.price * i.qty) + '</td></tr>').join("") + '</tbody></table><div class="line"></div><div class="rt"><span>Subtotal</span><span>' + D.money(o.subtotal) + '</span></div><div class="rt"><span>VAT 15%</span><span>' + D.money(o.vat) + '</span></div><div class="rt big"><span>Total</span><span>' + D.money(o.total) + '</span></div><div class="rt" style="margin-top:5px"><span>Paid by</span><span>' + o.method + '</span></div><div class="line"></div><div class="thanks">Shukran · Thank you for playing at Riyadh Golf Club</div></div>',
+    foot: '<button class="btn btn-ghost" onclick="Demo.toast(&quot;Receipt sent to the printer&quot;)">Print</button><button class="btn btn-ghost" id="dl-receipt">Download</button>' + (fresh ? '<button class="btn btn-primary" data-close>New order</button>' : (o.status === "paid" ? '<button class="btn btn-ghost" style="color:var(--clay)" id="refund">Refund</button>' : '')),
+    size: "lg"
+  });
+  const dl = D.$("#dl-receipt");
+  if (dl) dl.addEventListener("click", () => {
+    const lines = [D.state.tenant.name, o.ref, o.date + " " + o.time, "", ...o.items.map(i => i.qty + " x " + i.name + "  SAR " + (i.price * i.qty)), "", "Subtotal  SAR " + o.subtotal, "VAT 15%   SAR " + o.vat, "Total     SAR " + o.total, "Paid by   " + o.method, "", "Shukran"];
+    const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = o.ref + ".txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 800);
+    D.toast("Receipt downloaded");
+  });
+  const rf = D.$("#refund");
+  if (rf) rf.addEventListener("click", () => {
+    o.status = "refunded";
+    if (o.method === "House account") { const cc = D.customer(o.customerId); if (cc) cc.balance = Math.max(0, cc.balance - o.total); }
+    D.state.audit.unshift({ id: "A" + Date.now(), at: new Date().toTimeString().slice(0, 5), actor: "Aisha Rahman", action: "Refunded " + o.ref, target: "POS" });
+    D.save(); D.closeModal(); renderRecent(); D.toast("Order refunded · " + D.money(o.total));
+  });
+}
+
+renderProducts();
+renderCart();
+renderRecent();
+</script>
+</body>
+</html>

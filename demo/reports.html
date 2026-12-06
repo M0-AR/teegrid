@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports · TeeGrid Demo</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+.rep-kpis{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.rep-kpi{border:1px solid var(--line);background:var(--paper-soft);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.rep-kpi.featured{background:linear-gradient(150deg,#0d4234,#07271f);color:#fbf8f1;border:0}
+.rep-kpi .lab{font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--moss);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rep-kpi.featured .lab{color:rgba(251,248,241,.5)}
+.rep-kpi .val{font-family:var(--display);font-size:30px;line-height:1;letter-spacing:-.035em;margin-top:4px}
+.rep-kpi .foot{font-size:8.5px;color:var(--moss);margin-top:auto}
+.rep-kpi.featured .foot{color:rgba(251,248,241,.45)}
+.rep-kpi .ic{width:25px;height:25px;border-radius:7px;background:rgba(11,59,46,.07);display:grid;place-items:center;color:var(--pine);flex:none}
+.rep-kpi.featured .ic{background:rgba(255,255,255,.1);color:var(--brass-soft)}
+.rep-kpi .ic svg{width:13px;height:13px}
+.rep-range{display:flex;gap:2px;border:1px solid var(--line);background:var(--paper-soft);border-radius:9px;padding:2px}
+.rep-range button{border:0;background:transparent;border-radius:7px;height:28px;padding:0 10px;font-size:9.5px;font-weight:700;color:var(--ink-soft)}
+.rep-range button[aria-pressed="true"]{background:var(--pine);color:#fbf8f1}
+.rep-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,.9fr);gap:12px;margin-bottom:12px}
+.rep-grid-3{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,.9fr);gap:12px;margin-bottom:12px}
+.chart-box{padding:4px 8px 0}
+.axis{display:flex;justify-content:space-between;padding:0 14px 11px;font-size:7.5px;color:var(--moss)}
+.mix{display:flex;align-items:center;gap:14px;padding:12px 14px 15px}
+.mix-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.mix-row{display:flex;align-items:center;gap:7px;font-size:8.5px;color:var(--ink-soft)}
+.mix-row i{width:6px;height:6px;border-radius:50%;flex:none}
+.mix-row b{margin-left:auto;font-size:8.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.players{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px 12px 2px}
+.players i{flex:1;min-width:2px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#1c5a43,#0b3b2e);opacity:.9}
+.players i.weekend{background:linear-gradient(180deg,var(--brass),#a9832f)}
+.top-prod{padding:2px 14px 10px}
+.prod{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(19,34,27,.07)}
+.prod:last-child{border-bottom:0}
+.prod .idx{width:16px;font-size:7px;font-weight:800;color:var(--moss);flex:none}
+.prod .grow{flex:1;min-width:0}
+.prod b{display:block;font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod small{display:block;font-size:7px;color:var(--moss);margin-top:1px}
+.prod .amt{font-size:8.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledger-health{padding:12px 14px}
+.lh-boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lh{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--paper)}
+.lh .l{font-size:6.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--moss);font-weight:800}
+.lh .v{font-family:var(--display);font-size:19px;margin-top:2px}
+.lh-note{display:flex;gap:7px;align-items:flex-start;margin-top:10px;padding:8px;border-radius:8px;background:rgba(60,122,90,.08);color:#2f6b4e;font-size:8px;line-height:1.45}
+.lh-note svg{width:13px;height:13px;flex:none;margin-top:1px}
+.ledger-table td,.ledger-table th{font-size:9px}
+.ledger-table .acct{font-weight:700;font-size:9.5px}
+.ledger-table .code{font-size:7.5px;color:var(--moss);font-variant-numeric:tabular-nums}
+.ledger-table tfoot td{background:rgba(239,232,216,.4);font-weight:800;border-top:1px solid var(--line-strong)}
+.ledger-table .type{font-size:7px;font-weight:700;color:var(--ink-soft);background:var(--paper-deep);border-radius:4px;padding:1px 5px;text-transform:capitalize}
+@media(max-width:1120px){.rep-kpis{grid-template-columns:1.15fr 1fr}.rep-grid{grid-template-columns:1fr}.rep-grid-3{grid-template-columns:1fr 1fr}.rep-grid-3>*:last-child{grid-column:1/-1}}
+@media(max-width:700px){.rep-kpis{grid-template-columns:1fr}.rep-grid-3{grid-template-columns:1fr}.mix{flex-direction:column;align-items:flex-start}.rep-range{width:100%}.rep-range button{flex:1}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Primary"></aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main">
+      <section class="page-head">
+        <div>
+          <div class="kicker">Club intelligence</div>
+          <h1>Reports</h1>
+          <p>The club's financial and operational pulse — revenue, rounds, and a balanced ledger.</p>
+        </div>
+        <div class="head-actions">
+          <div class="rep-range" role="group" aria-label="Reporting period">
+            <button data-range="7" aria-pressed="false">7 days</button>
+            <button data-range="30" aria-pressed="true">30 days</button>
+            <button data-range="90" aria-pressed="false">90 days</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="export">Export</button>
+          <button class="btn btn-primary btn-sm" id="refresh">Refresh</button>
+        </div>
+      </section>
+
+      <section class="rep-kpis" aria-label="Financial summary">
+        <div class="rep-kpi featured"><div class="lab">Total revenue <span class="ic" data-ic="chart"></span></div><div class="val" id="k-rev">SAR 0</div><div class="foot" id="k-rev-foot">0 transactions</div></div>
+        <div class="rep-kpi"><div class="lab">POS revenue <span class="ic" data-ic="bag"></span></div><div class="val" id="k-pos">SAR 0</div><div class="foot" id="k-pos-foot">0 orders</div></div>
+        <div class="rep-kpi"><div class="lab">Booking revenue <span class="ic" data-ic="calendar"></span></div><div class="val" id="k-book">SAR 0</div><div class="foot" id="k-book-foot">0 bookings</div></div>
+        <div class="rep-kpi"><div class="lab">Rounds played <span class="ic" data-ic="flag"></span></div><div class="val" id="k-rounds">0</div><div class="foot" id="k-rounds-foot">0% occupancy</div></div>
+      </section>
+
+      <section class="rep-grid">
+        <article class="card">
+          <div class="card-head">
+            <div><div class="kicker" style="font-size:7.5px">Last <span id="range-label">30</span> days</div><h2>Daily revenue</h2><p id="rev-sub">Revenue across bookings and the shop.</p></div>
+            <span class="pill green" id="rev-delta">+0%</span>
+          </div>
+          <div class="chart-box" id="rev-chart" aria-live="polite"></div>
+          <div class="axis"><span id="axis-from">—</span><span id="axis-to">—</span></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Payment mix</h2><p>How the club got paid.</p></div><span class="pill grey" id="mix-count">0</span></div>
+          <div class="mix">
+            <div id="mix-donut"></div>
+            <div class="mix-legend" id="mix-legend"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="rep-grid-3">
+        <article class="card">
+          <div class="card-head"><div><h2>Daily players</h2><p>Rounds in the selected range.</p></div><span class="pill grey" id="players-total">0</span></div>
+          <div class="players" id="players-chart" aria-hidden="true"></div>
+          <div class="axis"><span id="players-from">—</span><span id="players-to">—</span></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Top products</h2><p>The shop, ranked by revenue.</p></div></div>
+          <div class="top-prod" id="top-products"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Ledger health</h2><p>Every transaction, both sides.</p></div><span class="pill green" id="ledger-pill">Balanced</span></div>
+          <div class="ledger-health">
+            <div class="lh-boxes">
+              <div class="lh"><div class="l">Debit</div><div class="v" id="lh-debit">SAR 0</div></div>
+              <div class="lh"><div class="l">Credit</div><div class="v" id="lh-credit">SAR 0</div></div>
+            </div>
+            <div class="lh-note" id="lh-note"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><div class="kicker" style="font-size:7.5px">Double-entry</div><h2>Trial balance</h2><p>Account balances across the club ledger.</p></div>
+          <span class="pill grey" id="as-of">As of —</span>
+        </div>
+        <div class="table-wrap" style="border:0;border-radius:0">
+          <table class="ledger-table">
+            <thead><tr><th>Account</th><th>Type</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
+            <tbody id="ledger-body"></tbody>
+            <tfoot><tr><td colspan="2">Total</td><td class="num" id="tb-debit">SAR 0</td><td class="num" id="tb-credit">SAR 0</td><td class="num"><span class="pill green" id="tb-state">Balanced</span></td></tr></tfoot>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="../assets/demo.js"></script>
+<script>
+const D = window.Demo;
+D.mount({ active: "reports" });
+D.$$("[data-ic]").forEach(el => el.innerHTML = D.icon(el.dataset.ic));
+
+const RANGES = [7, 30, 90];
+let range = 30;
+let bump = 0;
+const DAYS = 90;
+
+function seeded(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a += 0x6D2B79F5;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function series() {
+  const rnd = seeded(88231 + bump);
+  const base = Math.max(1800, D.kpis().revenue / 1.15);
+  const revenue = [], players = [];
+  for (let i = 0; i < DAYS; i++) {
+    const date = new Date(D.addDays(-(DAYS - 1 - i)) + "T12:00:00");
+    const dow = date.getDay();
+    const weekend = dow === 5 || dow === 6;
+    const trend = 0.82 + (i / DAYS) * 0.24;
+    const noise = 0.78 + rnd() * 0.46;
+    const day = base * trend * noise * (weekend ? 1.24 : 0.94);
+    revenue.push(Math.round(day));
+    players.push(Math.round((weekend ? 13 : 8) * (0.68 + rnd() * 0.72) * trend));
+  }
+  return { revenue, players };
+}
+
+let data = series();
+
+function windowData() {
+  return { revenue: data.revenue.slice(-range), players: data.players.slice(-range) };
+}
+
+function pct(n) { return (n >= 0 ? "+" : "") + n.toFixed(1) + "%"; }
+
+function render() {
+  const w = windowData();
+  const total = w.revenue.reduce((s, v) => s + v, 0);
+  const rounds = w.players.reduce((s, v) => s + v, 0);
+  const k = D.kpis();
+  const posShare = Math.min(.32, Math.max(.06, k.posRevenue / Math.max(1, k.revenue)));
+  const pos = Math.round(total * posShare);
+  const book = total - pos;
+  const orders = D.state.orders.length;
+  const bookings = D.state.bookings.length;
+  const occupancy = Math.round((rounds / (range * 144)) * 100);
+
+  D.$("#k-rev").textContent = D.money(total);
+  D.$("#k-rev-foot").textContent = (orders + bookings) + " transactions";
+  D.$("#k-pos").textContent = D.money(pos);
+  D.$("#k-pos-foot").textContent = orders + " orders";
+  D.$("#k-book").textContent = D.money(book);
+  D.$("#k-book-foot").textContent = bookings + " bookings";
+  D.$("#k-rounds").textContent = D.num(rounds);
+  D.$("#k-rounds-foot").textContent = occupancy + "% occupancy";
+  D.$("#range-label").textContent = range;
+  D.$("#rev-sub").textContent = "Revenue across " + (orders + bookings) + " transactions.";
+  D.$("#rev-delta").textContent = pct((w.revenue.slice(-7).reduce((s, v) => s + v, 0) / Math.max(1, w.revenue.slice(0, 7).reduce((s, v) => s + v, 0)) - 1) * 100);
+  D.$("#rev-chart").innerHTML = D.lineChart([{ data: w.revenue, color: "#0b3b2e", label: "Revenue" }], { width: 680, height: 210, label: "Daily revenue for the last " + range + " days" });
+  D.$("#axis-from").textContent = D.dayLabel(D.addDays(-(range - 1)));
+  D.$("#axis-to").textContent = D.dayLabel(D.today());
+
+  const mix = [
+    { label: "Card", value: Math.round(total * .38), color: "#0b3b2e" },
+    { label: "House account", value: Math.round(total * .27), color: "#c8a24a" },
+    { label: "Apple Pay", value: Math.round(total * .20), color: "#b75c3b" },
+    { label: "STC Pay", value: Math.round(total * .15), color: "#3c7a5a" }
+  ];
+  D.$("#mix-donut").innerHTML = D.donut(mix);
+  D.$("#mix-count").textContent = D.money(total) + " collected";
+  D.$("#mix-legend").innerHTML = mix.map(m => '<div class="mix-row"><i style="background:' + m.color + '"></i>' + m.label + '<b>' + D.money(m.value) + '</b></div>').join("");
+
+  D.$("#players-total").textContent = D.num(rounds) + " players";
+  D.$("#players-chart").innerHTML = w.players.map((v, i) => {
+    const date = new Date(D.addDays(-(range - 1 - i)) + "T12:00:00");
+    const weekend = date.getDay() === 5 || date.getDay() === 6;
+    return '<i class="' + (weekend ? "weekend" : "") + '" style="height:' + Math.max(8, Math.round((v / Math.max.apply(null, w.players)) * 100)) + '%" title="' + D.dayLabel(D.addDays(-(range - 1 - i))) + ': ' + v + ' players"></i>';
+  }).join("");
+  D.$("#players-from").textContent = D.dayLabel(D.addDays(-(range - 1)));
+  D.$("#players-to").textContent = D.dayLabel(D.today());
+
+  const prods = {};
+  D.state.orders.filter(o => o.status === "paid").forEach(o => o.items.forEach(it => {
+    prods[it.name] = prods[it.name] || { name: it.name, qty: 0, revenue: 0 };
+    prods[it.name].qty += it.qty;
+    prods[it.name].revenue += it.qty * it.price;
+  }));
+  const scale = range / 30;
+  const top = Object.values(prods).map(p => ({ ...p, qty: Math.max(1, Math.round(p.qty * scale)), revenue: Math.round(p.revenue * scale) })).sort((a, b) => b.revenue - a.revenue).slice(0, 6);
+  D.$("#top-products").innerHTML = top.map((p, i) => '<div class="prod"><span class="idx">0' + (i + 1) + '</span><span class="grow"><b>' + D.esc(p.name) + '</b><small>' + p.qty + ' sold</small></span><span class="amt">' + D.money(p.revenue) + '</span></div>').join("") || '<div class="empty">No sales in this range.</div>';
+
+  const vat = Math.round(total - total / 1.15);
+  const net = total - vat;
+  const cat = { green: Math.round(net * .63), cart: Math.round(net * .08), fnb: Math.round(net * .14), retail: Math.round(net * .09) };
+  cat.other = net - cat.green - cat.cart - cat.fnb - cat.retail;
+  const rows = [
+    { code: "1000", name: "Cash", type: "asset", debit: total, credit: 0, bal: total },
+    { code: "1100", name: "Accounts receivable", type: "asset", debit: 0, credit: 0, bal: 0 },
+    { code: "1200", name: "Inventory", type: "asset", debit: 0, credit: 0, bal: 0 },
+    { code: "2000", name: "House account liability", type: "liability", debit: 0, credit: 0, bal: 0 },
+    { code: "2100", name: "VAT payable", type: "liability", debit: 0, credit: vat, bal: vat },
+    { code: "4000", name: "Green fees revenue", type: "revenue", debit: 0, credit: cat.green, bal: cat.green },
+    { code: "4100", name: "Cart revenue", type: "revenue", debit: 0, credit: cat.cart, bal: cat.cart },
+    { code: "4200", name: "F&B revenue", type: "revenue", debit: 0, credit: cat.fnb, bal: cat.fnb },
+    { code: "4300", name: "Retail revenue", type: "revenue", debit: 0, credit: cat.retail, bal: cat.retail },
+    { code: "4500", name: "Other revenue", type: "revenue", debit: 0, credit: cat.other, bal: cat.other }
+  ];
+  const debit = rows.reduce((s, r) => s + r.debit, 0);
+  const credit = rows.reduce((s, r) => s + r.credit, 0);
+  D.$("#ledger-body").innerHTML = rows.map(r => '<tr><td><div class="acct">' + r.name + '</div><div class="code">' + r.code + '</div></td><td><span class="type">' + r.type + '</span></td><td class="num">' + (r.debit ? D.money(r.debit, true) : "—") + '</td><td class="num">' + (r.credit ? D.money(r.credit, true) : "—") + '</td><td class="num"><b>' + D.money(r.bal, true) + '</b></td></tr>').join("");
+  D.$("#tb-debit").textContent = D.money(debit, true);
+  D.$("#tb-credit").textContent = D.money(credit, true);
+  D.$("#lh-debit").textContent = D.money(debit);
+  D.$("#lh-credit").textContent = D.money(credit);
+  const balanced = Math.abs(debit - credit) < 1;
+  D.$("#ledger-pill").textContent = balanced ? "Balanced" : "Review";
+  D.$("#ledger-pill").className = "pill " + (balanced ? "green" : "clay");
+  D.$("#tb-state").textContent = balanced ? "Balanced" : "Review";
+  D.$("#tb-state").className = "pill " + (balanced ? "green" : "clay");
+  D.$("#lh-note").innerHTML = D.icon(balanced ? "check" : "alert") + '<span>' + (balanced ? "Debits and credits match. The double-entry ledger is in balance." : "Debits and credits differ. Review the ledger before closing the day.") + '</span>';
+  D.$("#as-of").textContent = "As of " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+D.$$("[data-range]").forEach(b => b.addEventListener("click", () => {
+  range = Number(b.dataset.range);
+  D.$$("[data-range]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+
+D.$("#refresh").addEventListener("click", () => {
+  bump++;
+  data = series();
+  render();
+  D.toast("Reports refreshed");
+});
+
+D.$("#export").addEventListener("click", () => {
+  const w = windowData();
+  D.exportCSV("teegrid-revenue-" + range + "d.csv", [["Date", "Revenue", "Players"], ...w.revenue.map((v, i) => [D.addDays(-(range - 1 - i)), v, w.players[i]])]);
+});
+
+render();
+</script>
+</body>
+</html>

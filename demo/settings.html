@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings · TeeGrid Demo</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+.set-tabs{display:flex;gap:3px;overflow:auto;scrollbar-width:none;border:1px solid var(--line);background:var(--paper-soft);padding:4px;border-radius:12px;margin-bottom:12px}
+.set-tabs::-webkit-scrollbar{display:none}
+.set-tab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+.set-tab svg{width:13px;height:13px;opacity:.8}
+.set-tab[aria-selected="true"]{background:var(--pine);color:#fbf8f1}
+.set-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.78fr);gap:12px;align-items:start}
+.set-card{background:var(--paper-soft);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+.set-card-head{padding:15px 17px 0}
+.set-card-head .kicker{font-size:7.5px}
+.set-card-head h2{font-family:var(--display);font-size:24px;font-weight:500;letter-spacing:-.03em;margin-top:3px}
+.set-card-head p{font-size:10.5px;color:var(--moss);margin-top:2px}
+.set-card-body{padding:13px 17px 17px}
+.set-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.set-form .wide{grid-column:1/-1}
+.set-form .field label{font-size:7.5px}
+.set-form .input{height:38px;font-size:11.5px}
+.hint{font-size:7.5px;color:var(--moss);margin-top:3px;line-height:1.45}
+.toggle-row{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:var(--paper)}
+.toggle-row+.toggle-row{margin-top:7px}
+.toggle-row .ti{width:29px;height:29px;border-radius:8px;background:rgba(11,59,46,.07);display:grid;place-items:center;color:var(--pine);flex:none}
+.toggle-row .ti svg{width:14px;height:14px}
+.toggle-row .grow{flex:1;min-width:0}
+.toggle-row b{display:block;font-size:10px}
+.toggle-row small{display:block;font-size:8px;color:var(--moss);margin-top:1px}
+.switch{position:relative;width:38px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--paper-deep);flex:none;transition:background .18s,border .18s}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+.switch[aria-checked="true"]{background:var(--pine);border-color:var(--pine)}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.set-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 17px;border-top:1px solid var(--line);background:rgba(239,232,216,.25);font-size:8px;color:var(--moss);flex-wrap:wrap}
+.set-side{display:flex;flex-direction:column;gap:12px}
+.identity{background:linear-gradient(155deg,#0d4234,#07271f);border-radius:var(--radius-lg);padding:16px;color:#f7f3e9;box-shadow:var(--shadow-lift);position:relative;overflow:hidden}
+.identity::after{content:"";position:absolute;right:-45px;top:-45px;width:130px;height:130px;border-radius:50%;background:rgba(200,162,74,.14)}
+.identity .mono-badge{width:42px;height:42px;border-radius:12px;background:var(--brass);color:var(--pine-deep);display:grid;place-items:center;font-weight:800;font-size:12px;position:relative}
+.identity h3{font-family:var(--display);font-size:23px;font-weight:450;letter-spacing:-.025em;margin-top:10px;position:relative}
+.identity .slug{font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:rgba(251,248,241,.45);margin-top:2px}
+.identity .meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;position:relative}
+.identity .meta div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:7px 8px}
+.identity .meta small{display:block;font-size:6.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(251,248,241,.4);font-weight:800}
+.identity .meta b{display:block;font-size:9px;margin-top:2px;color:#fbf8f1}
+.brief{padding:14px 16px}
+.brief h3{font-family:var(--display);font-size:21px;font-weight:500;letter-spacing:-.025em}
+.brief p{font-size:8.5px;color:var(--moss);margin-top:2px}
+.brief-row{display:flex;gap:7px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(19,34,27,.07);font-size:8.5px;color:var(--ink-soft);line-height:1.45}
+.brief-row:last-child{border-bottom:0}
+.brief-row svg{width:12px;height:12px;color:var(--pine);flex:none;margin-top:1px}
+.brief-row b{color:var(--ink)}
+.team-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(19,34,27,.07)}
+.team-row:last-child{border-bottom:0}
+.team-row .grow{flex:1;min-width:0}
+.team-row b{display:block;font-size:10.5px}
+.team-row small{display:block;font-size:7.5px;color:var(--moss);margin-top:1px}
+.team-row select{height:27px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font-size:8.5px;font-weight:600;padding:0 5px;color:var(--ink-soft);max-width:130px}
+.team-row .access{font-size:7.5px;color:var(--moss);width:105px;text-align:right}
+.icon-danger{border:0;background:transparent;color:var(--clay);width:26px;height:26px;border-radius:6px;display:grid;place-items:center}
+.icon-danger:hover{background:rgba(183,92,59,.1)}
+.icon-danger svg{width:13px;height:13px}
+.integration{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--paper)}
+.integration+.integration{margin-top:7px}
+.integration .mark{width:32px;height:32px;border-radius:9px;background:var(--paper-deep);display:grid;place-items:center;font-family:var(--display);font-size:15px;color:var(--pine);flex:none}
+.integration .grow{flex:1;min-width:0}
+.integration b{display:block;font-size:10px}
+.integration small{display:block;font-size:8px;color:var(--moss);margin-top:1px}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.color-field{border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--paper)}
+.color-field label{font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--moss);font-weight:800;display:block}
+.color-field .row{margin-top:6px}
+.color-field input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:7px;background:transparent;padding:2px}
+.color-field code{font-size:9px;color:var(--ink-soft)}
+.swatches{display:flex;gap:6px;margin-top:8px}
+.swatch{width:24px;height:24px;border-radius:50%;border:2px solid var(--paper-soft);box-shadow:0 0 0 1px var(--line)}
+.preview-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--paper);margin-top:10px}
+.preview-card .top{display:flex;align-items:center;gap:8px}
+.preview-card .bm{width:30px;height:30px;border-radius:8px;background:var(--pine);color:var(--brass);display:grid;place-items:center}
+.preview-card .bm svg{width:17px;height:17px}
+.preview-card h4{font-family:var(--display);font-size:19px;font-weight:500}
+.preview-card p{font-size:8px;color:var(--moss)}
+.preview-card .bar{height:5px;border-radius:4px;background:var(--paper-deep);margin-top:9px;overflow:hidden}
+.preview-card .bar i{display:block;height:100%;width:68%;background:var(--brass)}
+.field-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(19,34,27,.07);font-size:9.5px}
+.field-row:last-child{border-bottom:0}
+.field-row .grow{flex:1;min-width:0}
+.field-row b{display:block;font-size:9.5px}
+.field-row small{display:block;font-size:7.5px;color:var(--moss);margin-top:1px}
+.audit-row{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid rgba(19,34,27,.07);font-size:9px}
+.audit-row:last-child{border-bottom:0}
+.audit-row .t{width:36px;color:var(--moss);font-variant-numeric:tabular-nums;flex:none;font-size:8px}
+.audit-row .grow{flex:1;min-width:0}
+.audit-row b{font-size:9px;font-weight:700}
+.audit-row small{display:block;font-size:7.5px;color:var(--moss);margin-top:1px}
+.ws-card{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--paper)}
+.ws-card+.ws-card{margin-top:7px}
+.ws-card .thumb{width:64px;height:44px;border-radius:8px;background:linear-gradient(145deg,#1c5a43,#0b3b2e);position:relative;overflow:hidden;flex:none}
+.ws-card .thumb::after{content:"";position:absolute;left:12px;right:12px;top:16px;height:12px;border-radius:6px;background:#7fb072;transform:rotate(-12deg)}
+.ws-card .grow{flex:1}
+.ws-card b{display:block;font-size:10px}
+.ws-card small{display:block;font-size:7.5px;color:var(--moss);margin-top:1px}
+@media(max-width:1000px){.set-layout{grid-template-columns:1fr}.set-side{order:-1}.set-form{grid-template-columns:1fr}.set-form .wide{grid-column:auto}}
+@media(max-width:620px){.color-grid{grid-template-columns:1fr}.team-row .access{display:none}.team-row select{max-width:100px}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Primary"></aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main">
+      <section class="page-head">
+        <div><div class="kicker">Club configuration</div><h1>Settings</h1><p>Make the club feel like yours — identity, team, policies, and connections.</p></div>
+        <div class="head-actions"><span class="pill grey">Owner</span><span class="pill green">Full control</span></div>
+      </section>
+
+      <div class="set-tabs" role="tablist" aria-label="Settings sections">
+        <button class="set-tab" role="tab" data-tab="club" aria-selected="true"><span data-ic="settings"></span>Club</button>
+        <button class="set-tab" role="tab" data-tab="branding" aria-selected="false"><span data-ic="spark"></span>Branding</button>
+        <button class="set-tab" role="tab" data-tab="team" aria-selected="false"><span data-ic="users"></span>Team</button>
+        <button class="set-tab" role="tab" data-tab="fields" aria-selected="false"><span data-ic="layers"></span>Custom fields</button>
+        <button class="set-tab" role="tab" data-tab="automations" aria-selected="false"><span data-ic="zap"></span>Automations</button>
+        <button class="set-tab" role="tab" data-tab="workspaces" aria-selected="false"><span data-ic="grid"></span>Workspaces</button>
+        <button class="set-tab" role="tab" data-tab="audit" aria-selected="false"><span data-ic="shield"></span>Audit log</button>
+        <button class="set-tab" role="tab" data-tab="integrations" aria-selected="false"><span data-ic="link"></span>Integrations</button>
+      </div>
+
+      <section class="set-panel" data-panel="club">
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Club identity</div><h2>How the club shows up</h2><p>These details appear across the tee sheet, receipts, and booking site.</p></div>
+            <div class="set-card-body">
+              <div class="set-form">
+                <div class="field wide"><label for="s-name">Club name *</label><input id="s-name" class="input" autocomplete="organization"></div>
+                <div class="field"><label for="s-tz">Timezone</label><input id="s-tz" class="input"></div>
+                <div class="field"><label for="s-currency">Currency</label><input id="s-currency" class="input"></div>
+                <div class="field"><label for="s-lang">Default language</label><select id="s-lang" class="input"><option>English</option><option>العربية</option></select></div>
+                <div class="field"><label for="s-slug">Club slug</label><input id="s-slug" class="input" readonly></div>
+                <div class="field"><label for="s-vat">VAT rate</label><input id="s-vat" class="input" type="number" min="0" max="30" step="0.5"><div class="hint">Applied to POS line items at checkout.</div></div>
+                <div class="field"><label for="s-window">Booking window (days)</label><input id="s-window" class="input" type="number" min="1" max="365"><div class="hint">How far ahead the booking site opens.</div></div>
+              </div>
+              <div style="margin-top:12px">
+                <div class="toggle-row"><span class="ti" data-ic="card"></span><span class="grow"><b>Require payment at booking</b><small>Take payment before confirming a tee time on the public site.</small></span><button class="switch" role="switch" aria-checked="false" id="s-require" aria-label="Require payment at booking"></button></div>
+                <div class="toggle-row"><span class="ti" data-ic="layers"></span><span class="grow"><b>Enable 3D course map</b><small>Show the living course map on the dashboard and booking experience.</small></span><button class="switch" role="switch" aria-checked="true" id="s-map" aria-label="Enable 3D course map"></button></div>
+              </div>
+            </div>
+            <div class="set-foot"><span>Changes are audited with actor and timestamp.</span><button class="btn btn-primary btn-sm" id="s-save">Save changes</button></div>
+          </div>
+          <div class="set-side">
+            <div class="identity">
+              <div class="mono-badge" id="id-badge">RG</div>
+              <h3 id="id-name">Riyadh Golf Club</h3>
+              <div class="slug" id="id-slug">riyadh-golf-club</div>
+              <div class="meta"><div><small>Timezone</small><b id="id-tz">Asia/Riyadh</b></div><div><small>Currency</small><b id="id-currency">SAR</b></div></div>
+            </div>
+            <div class="set-card brief">
+              <h3>What these rules change</h3>
+              <p>A quick read of the live configuration.</p>
+              <div style="margin-top:8px" id="brief-rows"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="branding" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Brand</div><h2>Two colours, one club</h2><p>The palette flows through every screen, receipt, and email.</p></div>
+            <div class="set-card-body">
+              <div class="color-grid">
+                <div class="color-field"><label for="b-pine">Pine · primary</label><div class="row"><input type="color" id="b-pine" value="#0b3b2e"><code id="b-pine-code">#0b3b2e</code></div><div class="swatches"><button class="swatch" data-pine="#0b3b2e" style="background:#0b3b2e" aria-label="Deep pine"></button><button class="swatch" data-pine="#14523f" style="background:#14523f" aria-label="Forest"></button><button class="swatch" data-pine="#1c4a5e" style="background:#1c4a5e" aria-label="Harbour"></button><button class="swatch" data-pine="#3d3a2a" style="background:#3d3a2a" aria-label="Olive"></button></div></div>
+                <div class="color-field"><label for="b-brass">Brass · accent</label><div class="row"><input type="color" id="b-brass" value="#c8a24a"><code id="b-brass-code">#c8a24a</code></div><div class="swatches"><button class="swatch" data-brass="#c8a24a" style="background:#c8a24a" aria-label="Brass"></button><button class="swatch" data-brass="#b75c3b" style="background:#b75c3b" aria-label="Clay"></button><button class="swatch" data-brass="#8fb3a0" style="background:#8fb3a0" aria-label="Sage"></button><button class="swatch" data-brass="#d6c7a1" style="background:#d6c7a1" aria-label="Sand"></button></div></div>
+              </div>
+              <div class="preview-card">
+                <div class="top"><span class="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m7.5 8.5 2-2M11 6l1.5 2.5M15.5 7l.5 3M18 11.5l-2.5 1M17 16l-3 .5M13 19l-1.5-2.5M8.5 17.5 8 14.5M6 13l2.5-1"/></svg></span><div><h4 id="preview-name">Riyadh Golf Club</h4><p>Member statement · December 2026</p></div></div>
+                <div class="bar"><i></i></div>
+                <div class="between" style="margin-top:9px"><span class="tiny muted">Green fees · 18 holes</span><b class="small" id="preview-amount">SAR 350</b></div>
+              </div>
+            </div>
+            <div class="set-foot"><span>The preview updates as you choose. Saved to this browser.</span><button class="btn btn-ghost btn-sm" id="b-reset">Reset</button><button class="btn btn-primary btn-sm" id="b-save">Save brand</button></div>
+          </div>
+          <div class="set-side">
+            <div class="set-card brief"><h3>Consistency, not decoration</h3><p>Brand colour is applied to navigation, primary actions, charts, and printed receipts. Contrast is checked against the paper background.</p><div class="divider"></div><div class="brief-row"><span data-ic="check"></span><span><b>Accessible by default.</b> Text on pine uses the warm paper tone, not pure white.</span></div><div class="brief-row"><span data-ic="check"></span><span><b>One source.</b> The same tokens feed the app, the booking site, and email templates.</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="team" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">People</div><h2>Who can do what</h2><p>Roles map to permissions. Every action is attributed in the audit log.</p></div>
+            <div class="set-card-body" id="team-list"></div>
+            <div class="set-foot"><span>Owner access cannot be removed in this demo.</span><button class="btn btn-primary btn-sm" id="t-invite">Invite member</button></div>
+          </div>
+          <div class="set-side"><div class="set-card brief"><h3>Least privilege</h3><p>Front desk sees bookings and POS. Finance sees reports and billing. The owner sees everything.</p><div class="divider"></div><div class="brief-row"><span data-ic="shield"></span><span><b>7 roles</b> from owner to limited viewer.</span></div><div class="brief-row"><span data-ic="key"></span><span><b>Session-aware</b> — role changes apply on the next request.</span></div></div></div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="fields" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Data model</div><h2>Fields that fit your club</h2><p>Capture what matters without adding another spreadsheet.</p></div>
+            <div class="set-card-body" id="fields-list"></div>
+            <div class="set-foot"><span>Fields appear on customer profiles and exports.</span><button class="btn btn-primary btn-sm" id="f-add">Add field</button></div>
+          </div>
+          <div class="set-side"><div class="set-card brief"><h3>Yours, not ours</h3><p>Custom fields are typed, searchable, and included in the API and CSV exports.</p><div class="divider"></div><div class="brief-row"><span data-ic="layers"></span><span><b>Number, text, date, select</b> — validated at write time.</span></div></div></div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="automations" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Quiet operations</div><h2>Work that waits for you</h2><p>Automations run on the same audited event stream as the rest of the club.</p></div>
+            <div class="set-card-body" id="automations-list"></div>
+            <div class="set-foot"><span>Changes apply immediately in this browser demo.</span></div>
+          </div>
+          <div class="set-side"><div class="set-card brief"><h3>No black boxes</h3><p>Every run writes a delivery record and an audit entry, so the team can see what happened and why.</p><div class="divider"></div><div class="brief-row"><span data-ic="zap"></span><span><b>Event-driven</b> — booking, payment, waitlist, and no-show events.</span></div></div></div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="workspaces" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Courses</div><h2>Workspaces</h2><p>Each course gets its own sheet, pricing, and operating rhythm.</p></div>
+            <div class="set-card-body" id="workspaces-list"></div>
+            <div class="set-foot"><span>Multi-course scheduling is included in the Championship plan.</span><button class="btn btn-ghost btn-sm" id="w-add">Add workspace</button></div>
+          </div>
+          <div class="set-side"><div class="set-card brief"><h3>One club, many surfaces</h3><p>Championship, Academy, and practice facilities share customers and the ledger, but keep their own calendars.</p></div></div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="audit" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Append-only</div><h2>Audit log</h2><p>Every meaningful change, with actor and timestamp.</p></div>
+            <div class="set-card-body">
+              <div class="list-search" style="position:relative;margin:0 0 8px;min-width:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="position:absolute;left:9px;top:9px;width:13px;height:13px;color:var(--moss)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="audit-search" placeholder="Search actor, action, or area" aria-label="Search audit log" style="height:31px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 9px 0 28px;font-size:10px;width:100%"></div>
+              <div id="audit-list"></div>
+            </div>
+            <div class="set-foot"><span>Export available to owners and finance.</span><button class="btn btn-ghost btn-sm" id="a-export">Export log</button></div>
+          </div>
+          <div class="set-side"><div class="set-card brief"><h3>Hash-chained</h3><p>Each entry references the previous one, so tampering is detectable. The log is append-only by design.</p></div></div>
+        </div>
+      </section>
+
+      <section class="set-panel" data-panel="integrations" hidden>
+        <div class="set-layout">
+          <div class="set-card">
+            <div class="set-card-head"><div class="kicker">Connections</div><h2>Integrations</h2><p>Payments, accounting, messaging, and campaigns — connected once.</p></div>
+            <div class="set-card-body" id="integrations-list"></div>
+            <div class="set-foot"><span>Provider credentials are stored encrypted in the full product.</span></div>
+          </div>
+          <div class="set-side"><div class="set-card brief"><h3>Calm by default</h3><p>Connections are explicit and reversible. A failed sync surfaces as an alert, never a silent gap in the ledger.</p></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="../assets/demo.js"></script>
+<script>
+const D = window.Demo;
+D.mount({ active: "settings" });
+D.$$("[data-ic]").forEach(el => el.innerHTML = D.icon(el.dataset.ic));
+
+const tenant = D.state.tenant;
+if (!tenant.language) tenant.language = "English";
+if (tenant.policies.courseMap === undefined) tenant.policies.courseMap = true;
+
+const TABS = ["club", "branding", "team", "fields", "automations", "workspaces", "audit", "integrations"];
+
+function audit(action, target) {
+  D.state.audit.unshift({ id: "A" + Date.now(), at: new Date().toTimeString().slice(0, 5), actor: "Aisha Rahman", action, target });
+  D.save();
+}
+
+function initialsOf(name) { return D.initials(name); }
+
+function renderIdentity() {
+  D.$("#id-badge").textContent = initialsOf(tenant.name);
+  D.$("#id-name").textContent = tenant.name;
+  D.$("#id-slug").textContent = tenant.slug;
+  D.$("#id-tz").textContent = tenant.timezone;
+  D.$("#id-currency").textContent = tenant.currency;
+  D.$("#preview-name").textContent = tenant.name;
+  const club = document.querySelector(".club-name");
+  if (club) club.textContent = tenant.name;
+  const brief = [
+    ["clock", "Tee times open <b>" + tenant.policies.memberWindow + " days</b> ahead."],
+    ["check", "VAT is charged at <b>" + tenant.vat + "%</b> on taxable products."],
+    ["globe", "Public booking language defaults to <b>" + tenant.language + "</b>."],
+    ["layers", "3D course map is <b>" + (tenant.policies.courseMap ? "enabled" : "disabled") + "</b> for this club."]
+  ];
+  D.$("#brief-rows").innerHTML = brief.map(([ic, text]) => '<div class="brief-row">' + D.icon(ic) + '<span>' + text + '</span></div>').join("");
+}
+
+function fillClub() {
+  D.$("#s-name").value = tenant.name;
+  D.$("#s-tz").value = tenant.timezone;
+  D.$("#s-currency").value = tenant.currency;
+  D.$("#s-lang").value = tenant.language;
+  D.$("#s-slug").value = tenant.slug;
+  D.$("#s-vat").value = tenant.vat;
+  D.$("#s-window").value = tenant.policies.memberWindow;
+  D.$("#s-require").setAttribute("aria-checked", String(Boolean(tenant.policies.requireCard)));
+  D.$("#s-map").setAttribute("aria-checked", String(Boolean(tenant.policies.courseMap)));
+}
+
+D.$("#s-require").addEventListener("click", () => {
+  tenant.policies.requireCard = !tenant.policies.requireCard;
+  D.$("#s-require").setAttribute("aria-checked", String(tenant.policies.requireCard));
+});
+D.$("#s-map").addEventListener("click", () => {
+  tenant.policies.courseMap = !tenant.policies.courseMap;
+  D.$("#s-map").setAttribute("aria-checked", String(tenant.policies.courseMap));
+  renderIdentity();
+});
+
+D.$("#s-save").addEventListener("click", () => {
+  const name = D.$("#s-name").value.trim();
+  if (!name) { D.toast("Club name is required"); return; }
+  tenant.name = name;
+  tenant.timezone = D.$("#s-tz").value.trim() || tenant.timezone;
+  tenant.currency = D.$("#s-currency").value.trim() || tenant.currency;
+  tenant.language = D.$("#s-lang").value;
+  tenant.vat = Number(D.$("#s-vat").value) || 0;
+  tenant.policies.memberWindow = Number(D.$("#s-window").value) || 14;
+  D.save();
+  audit("Updated club settings", "Settings");
+  renderIdentity();
+  fillClub();
+  D.toast("Club settings saved");
+});
+
+const brandPine = D.$("#b-pine"), brandBrass = D.$("#b-brass");
+function fillBrand() {
+  brandPine.value = tenant.brand.pine || "#0b3b2e";
+  brandBrass.value = tenant.brand.brass || "#c8a24a";
+  D.$("#b-pine-code").textContent = brandPine.value;
+  D.$("#b-brass-code").textContent = brandBrass.value;
+}
+brandPine.addEventListener("input", () => { D.$("#b-pine-code").textContent = brandPine.value; });
+brandBrass.addEventListener("input", () => { D.$("#b-brass-code").textContent = brandBrass.value; });
+D.$$("[data-pine]").forEach(b => b.addEventListener("click", () => { brandPine.value = b.dataset.pine; D.$("#b-pine-code").textContent = b.dataset.pine; }));
+D.$$("[data-brass]").forEach(b => b.addEventListener("click", () => { brandBrass.value = b.dataset.brass; D.$("#b-brass-code").textContent = b.dataset.brass; }));
+
+D.$("#b-save").addEventListener("click", () => {
+  tenant.brand = { pine: brandPine.value, brass: brandBrass.value };
+  D.applyBrand();
+  D.save();
+  audit("Updated brand colours", "Settings");
+  D.toast("Brand colours applied");
+});
+D.$("#b-reset").addEventListener("click", () => {
+  brandPine.value = "#0b3b2e";
+  brandBrass.value = "#c8a24a";
+  D.$("#b-pine-code").textContent = "#0b3b2e";
+  D.$("#b-brass-code").textContent = "#c8a24a";
+});
+
+function renderTeam() {
+  D.$("#team-list").innerHTML = D.state.team.map(t => '<div class="team-row"><span class="avatar-sm">' + D.initials(t.name) + '</span><span class="grow"><b>' + D.esc(t.name) + '</b><small>' + D.esc(t.email) + '</small></span><select data-role="' + t.id + '" aria-label="Role for ' + D.esc(t.name) + '">' + ["Owner", "General Manager", "Head Professional", "Finance", "Front Desk"].map(r => '<option' + (r === t.role ? " selected" : "") + '>' + r + '</option>').join("") + '</select><span class="access">' + D.esc(t.access) + '</span><button class="icon-danger" data-del="' + t.id + '" aria-label="Remove ' + D.esc(t.name) + '">' + D.icon("trash") + '</button></div>').join("");
+  D.$$("[data-role]").forEach(sel => sel.addEventListener("change", () => {
+    const t = D.state.team.find(x => x.id === sel.dataset.role);
+    if (!t) return;
+    t.role = sel.value;
+    D.save();
+    audit("Changed role for " + t.name + " to " + t.role, "Team");
+    D.toast(t.name + " is now " + t.role);
+  }));
+  D.$$("[data-del]").forEach(btn => btn.addEventListener("click", () => {
+    const t = D.state.team.find(x => x.id === btn.dataset.del);
+    if (!t) return;
+    if (t.role === "Owner") { D.toast("Owner access cannot be removed"); return; }
+    D.state.team = D.state.team.filter(x => x.id !== t.id);
+    D.save();
+    audit("Removed team member " + t.name, "Team");
+    renderTeam();
+    D.toast(t.name + " removed from the team");
+  }));
+}
+
+D.$("#t-invite").addEventListener("click", () => {
+  D.openModal({
+    title: "Invite a team member",
+    subtitle: "They receive a single-use invitation link.",
+    body: '<div class="grid grid-2"><div class="field" style="grid-column:1/-1"><label for="inv-name">Full name</label><input id="inv-name" class="input" placeholder="e.g. Layla Al-Harbi"></div><div class="field" style="grid-column:1/-1"><label for="inv-email">Email</label><input id="inv-email" class="input" type="email" placeholder="name@club.sa"></div><div class="field" style="grid-column:1/-1"><label for="inv-role">Role</label><select id="inv-role" class="input"><option>Front Desk</option><option>Finance</option><option>Head Professional</option><option>General Manager</option></select></div></div>',
+    foot: '<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="inv-send">Send invite</button>'
+  });
+  D.$("#inv-send").addEventListener("click", () => {
+    const name = D.$("#inv-name").value.trim(), email = D.$("#inv-email").value.trim();
+    if (!name || !email) { D.toast("Name and email are required"); return; }
+    D.state.team.push({ id: "T-" + Date.now(), name, email, role: D.$("#inv-role").value, access: "Invited", last: "Never" });
+    D.save();
+    audit("Invited " + name + " as " + D.$("#inv-role").value, "Team");
+    D.closeModal();
+    renderTeam();
+    D.toast("Invitation sent to " + email);
+  });
+});
+
+function renderFields() {
+  D.$("#fields-list").innerHTML = D.state.customFields.map(f => '<div class="field-row"><span class="stat-icon">' + D.icon("layers") + '</span><span class="grow"><b>' + D.esc(f.name) + '</b><small>' + f.type + ' · ' + f.applies + '</small></span><button class="icon-danger" data-field-del="' + f.id + '" aria-label="Delete ' + D.esc(f.name) + '">' + D.icon("trash") + '</button></div>').join("") || '<div class="empty">No custom fields yet.</div>';
+  D.$$("[data-field-del]").forEach(btn => btn.addEventListener("click", () => {
+    const f = D.state.customFields.find(x => x.id === btn.dataset.fieldDel);
+    if (!f) return;
+    D.state.customFields = D.state.customFields.filter(x => x.id !== f.id);
+    D.save();
+    audit("Deleted custom field " + f.name, "Settings");
+    renderFields();
+    D.toast("Field removed");
+  }));
+}
+
+D.$("#f-add").addEventListener("click", () => {
+  D.openModal({
+    title: "Add a custom field",
+    subtitle: "Available on profiles, forms, and exports.",
+    body: '<div class="grid grid-2"><div class="field" style="grid-column:1/-1"><label for="cf-name">Field name</label><input id="cf-name" class="input" placeholder="e.g. Shoe size"></div><div class="field"><label for="cf-type">Type</label><select id="cf-type" class="input"><option>Text</option><option>Number</option><option>Date</option><option>Select</option></select></div><div class="field"><label for="cf-applies">Applies to</label><select id="cf-applies" class="input"><option>All customers</option><option>Members</option><option>Juniors</option><option>Corporate</option></select></div></div>',
+    foot: '<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="cf-save">Add field</button>'
+  });
+  D.$("#cf-save").addEventListener("click", () => {
+    const name = D.$("#cf-name").value.trim();
+    if (!name) { D.toast("Give the field a name"); return; }
+    D.state.customFields.push({ id: "CF-" + Date.now(), name, type: D.$("#cf-type").value, applies: D.$("#cf-applies").value });
+    D.save();
+    audit("Added custom field " + name, "Settings");
+    D.closeModal();
+    renderFields();
+    D.toast("Custom field added");
+  });
+});
+
+function renderAutomations() {
+  D.$("#automations-list").innerHTML = D.state.automations.map(a => '<div class="toggle-row"><span class="ti">' + D.icon(a.id === "statements" ? "receipt" : a.id === "birthday" ? "star" : a.id === "noshow" ? "shield" : "zap") + '</span><span class="grow"><b>' + D.esc(a.name) + '</b><small>' + D.esc(a.desc) + '</small></span><button class="switch" role="switch" aria-checked="' + a.on + '" data-auto="' + a.id + '" aria-label="' + D.esc(a.name) + '"></button></div>').join("");
+  D.$$("[data-auto]").forEach(btn => btn.addEventListener("click", () => {
+    const a = D.state.automations.find(x => x.id === btn.dataset.auto);
+    if (!a) return;
+    a.on = !a.on;
+    btn.setAttribute("aria-checked", String(a.on));
+    D.save();
+    audit((a.on ? "Enabled " : "Disabled ") + a.name, "Automation");
+    D.toast(a.name + (a.on ? " enabled" : " paused"));
+  }));
+}
+
+function renderWorkspaces() {
+  const list = [
+    { name: "Championship Course", meta: "18 holes · par 72 · 144 slots/day", on: true },
+    { name: "Academy Course", meta: "9 holes · par 33 · 72 slots/day", on: true },
+    { name: "Practice facilities", meta: "Range, putting green, short game", on: false }
+  ];
+  D.$("#workspaces-list").innerHTML = list.map(w => '<div class="ws-card"><span class="thumb"></span><span class="grow"><b>' + w.name + '</b><small>' + w.meta + '</small></span><button class="switch" role="switch" aria-checked="' + w.on + '" aria-label="' + w.name + ' visible" data-ws="' + w.name + '"></button></div>').join("");
+  D.$$("[data-ws]").forEach(btn => btn.addEventListener("click", () => {
+    const on = btn.getAttribute("aria-checked") !== "true";
+    btn.setAttribute("aria-checked", String(on));
+    D.toast(btn.dataset.ws + (on ? " enabled" : " paused"));
+  }));
+}
+D.$("#w-add").addEventListener("click", () => D.toast("Additional workspaces are configured with your success manager"));
+
+function renderAudit(q) {
+  const rows = D.state.audit.filter(a => !q || (a.actor + " " + a.action + " " + a.target).toLowerCase().includes(q));
+  D.$("#audit-list").innerHTML = rows.map(a => '<div class="audit-row"><span class="t">' + a.at + '</span><span class="grow"><b>' + D.esc(a.action) + '</b><small>' + D.esc(a.actor) + ' · ' + D.esc(a.target) + '</small></span></div>').join("") || '<div class="empty">No audit entries match.</div>';
+}
+D.$("#audit-search").addEventListener("input", e => renderAudit(e.target.value.trim().toLowerCase()));
+D.$("#a-export").addEventListener("click", () => {
+  D.exportCSV("teegrid-audit.csv", [["ID", "Time", "Actor", "Action", "Area"], ...D.state.audit.map(a => [a.id, a.at, a.actor, a.action, a.target])]);
+});
+
+function renderIntegrations() {
+  D.$("#integrations-list").innerHTML = D.state.integrations.map(i => {
+    const connected = i.status === "Connected";
+    return '<div class="integration"><span class="mark">' + i.mark + '</span><span class="grow"><b>' + D.esc(i.name) + '</b><small>' + D.esc(i.desc) + ' · ' + i.status + '</small></span><button class="btn ' + (connected ? "btn-ghost" : "btn-primary") + ' btn-xs" data-int="' + i.id + '">' + (connected ? "Disconnect" : "Connect") + '</button></div>';
+  }).join("");
+  D.$$("[data-int]").forEach(btn => btn.addEventListener("click", () => {
+    const i = D.state.integrations.find(x => x.id === btn.dataset.int);
+    if (!i) return;
+    i.status = i.status === "Connected" ? "Not connected" : "Connected";
+    D.save();
+    audit((i.status === "Connected" ? "Connected " : "Disconnected ") + i.name, "Integrations");
+    renderIntegrations();
+    D.toast(i.name + " " + i.status.toLowerCase());
+  }));
+}
+
+function showTab(tab) {
+  if (!TABS.includes(tab)) tab = "club";
+  D.$$(".set-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  D.$$(".set-panel").forEach(p => { p.hidden = p.dataset.panel !== tab; });
+  history.replaceState(null, "", "#" + tab);
+  if (tab === "team") renderTeam();
+  if (tab === "fields") renderFields();
+  if (tab === "automations") renderAutomations();
+  if (tab === "workspaces") renderWorkspaces();
+  if (tab === "audit") renderAudit(D.$("#audit-search").value.trim().toLowerCase());
+  if (tab === "integrations") renderIntegrations();
+}
+D.$$(".set-tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+fillClub();
+fillBrand();
+renderIdentity();
+renderTeam();
+renderFields();
+renderAutomations();
+renderWorkspaces();
+renderAudit("");
+renderIntegrations();
+showTab(location.hash.replace("#", "") || "club");
+</script>
+</body>
+</html>

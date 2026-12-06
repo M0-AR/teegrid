@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview · TeeGrid Demo</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{font-family:var(--display);font-size:clamp(34px,4vw,52px);line-height:1;letter-spacing:-.045em;font-weight:450;margin-top:8px}
+.hero h1 em{font-style:italic;color:var(--pine)}
+.hero p{font-size:12.5px;color:var(--ink-soft);margin-top:7px}
+.pill-date{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line);background:var(--paper-soft);border-radius:9px;font-size:10.5px;color:var(--ink-soft);font-weight:600}
+.pill-date svg{width:13px;height:13px;color:var(--moss)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,.92fr);gap:12px;margin-top:12px;align-items:stretch}
+.course-card{background:linear-gradient(155deg,#0d4234,#07271f);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius-lg);position:relative;overflow:hidden;min-height:430px;box-shadow:var(--shadow-lift);isolation:isolate}
+.course-card canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.course-card canvas:active{cursor:grabbing}
+.course-top{position:absolute;left:14px;right:14px;top:13px;display:flex;justify-content:space-between;gap:10px;z-index:2;pointer-events:none}
+.live-pill{display:inline-flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:rgba(251,248,241,.78);background:rgba(7,39,31,.55);border:1px solid rgba(255,255,255,.1);padding:6px 9px;border-radius:7px;backdrop-filter:blur(8px)}
+.live-pill i{width:5px;height:5px;border-radius:50%;background:#8ee0ae;box-shadow:0 0 0 4px rgba(142,224,174,.15);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(142,224,174,0)}}
+.hole-pill{font-size:8px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:rgba(251,248,241,.62);padding:6px 9px;border-radius:7px;background:rgba(7,39,31,.4);border:1px solid rgba(255,255,255,.08)}
+.map-card{position:absolute;right:14px;top:52px;width:min(248px,58%);background:rgba(7,32,25,.82);border:1px solid rgba(255,255,255,.13);border-radius:13px;padding:11px;color:#f7f3e9;backdrop-filter:blur(12px);z-index:3;cursor:pointer;transition:border .2s,transform .2s}
+.map-card:hover{border-color:rgba(229,204,134,.45);transform:translateY(-1px)}
+.map-card .mc-top{display:flex;justify-content:space-between;align-items:center;font-size:7px;letter-spacing:.15em;text-transform:uppercase;color:rgba(251,248,241,.45);font-weight:800}
+.map-card .mc-time{background:rgba(200,162,74,.14);border:1px solid rgba(200,162,74,.25);color:var(--brass-soft);padding:3px 6px;border-radius:5px;letter-spacing:.06em}
+.map-card h3{font-family:var(--display);font-size:20px;font-weight:450;letter-spacing:-.02em;margin-top:8px;color:#fff}
+.map-card .mc-sub{font-size:8.5px;color:rgba(251,248,241,.5);margin-top:2px}
+.map-card .mc-row{display:flex;align-items:center;gap:5px;margin-top:8px}
+.mc-av{width:18px;height:18px;border-radius:50%;background:var(--brass);color:#07271f;display:grid;place-items:center;font-size:6.5px;font-weight:800;border:1.5px solid #0a3328}
+.mc-av.alt{background:#e7dcc0}
+.mc-status{font-size:7.5px;color:#9ce0b8;margin-left:3px;display:flex;align-items:center;gap:3px}
+.mc-status::before{content:"";width:4px;height:4px;border-radius:50%;background:#8ee0ae}
+.map-card .mc-link{margin-top:9px;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;font-size:8px;font-weight:700;color:rgba(251,248,241,.7)}
+.map-card .mc-link svg{width:11px;height:11px}
+.course-foot{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2;pointer-events:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:7.5px;color:rgba(251,248,241,.55)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:5px;height:5px;border-radius:50%;background:#f7f3e9}
+.legend i.on{background:var(--brass)}
+.legend i.sel{background:#8ee0ae}
+.course-count{font-size:7.5px;letter-spacing:.13em;text-transform:uppercase;color:rgba(251,248,241,.45);font-weight:800}
+.tee-card{display:flex;flex-direction:column;min-height:430px}
+.tee-card .card-head{padding:14px 15px}
+.tee-progress{padding:9px 15px 2px}
+.bar{height:4px;border-radius:3px;background:var(--paper-deep);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass),#e5cc86);border-radius:3px}
+.tee-row{display:flex;align-items:center;gap:9px;padding:9px 15px;border-bottom:1px solid rgba(19,34,27,.07);background:transparent;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;transition:background .15s}
+.tee-row:hover{background:rgba(200,162,74,.06)}
+.tee-row .time{width:45px;font-size:9px;font-weight:800;color:var(--pine);flex:none}
+.tee-row .who{flex:1;min-width:0}
+.tee-row .who b{display:block;font-size:10.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tee-row .who small{display:block;font-size:8px;color:var(--moss);margin-top:1px}
+.tee-row .players{width:20px;height:20px;border-radius:50%;background:var(--paper-deep);display:grid;place-items:center;font-size:8px;font-weight:800;color:var(--ink-soft)}
+.tee-more{margin-top:auto;padding:10px 15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:700;color:var(--pine)}
+.tee-more svg{width:12px;height:12px}
+.lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,.85fr);gap:12px;margin-top:12px}
+.rev-tabs{display:flex;gap:2px}
+.rev-tabs button{border:0;background:transparent;font-size:8.5px;font-weight:700;color:var(--moss);padding:4px 6px;border-radius:5px}
+.rev-tabs button[aria-pressed="true"]{background:var(--paper-deep);color:var(--ink)}
+.rev-total{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
+.rev-total strong{font-family:var(--display);font-size:31px;font-weight:450;letter-spacing:-.03em;line-height:1}
+.chart-wrap{padding:4px 10px 8px}
+.axis{display:flex;justify-content:space-between;padding:0 14px 10px;font-size:7.5px;color:var(--moss)}
+.seller{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(19,34,27,.07)}
+.seller:last-child{border-bottom:0}
+.seller-icon{width:27px;height:27px;border-radius:8px;background:var(--paper-deep);display:grid;place-items:center;color:var(--pine);flex:none}
+.seller-icon svg{width:13px;height:13px}
+.seller .grow{flex:1;min-width:0}
+.seller b{font-size:10px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seller small{font-size:8px;color:var(--moss)}
+.seller .amt{font-size:9.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.activity{padding:4px 0}
+.act{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid rgba(19,34,27,.07)}
+.act:last-child{border-bottom:0}
+.act-dot{width:20px;height:20px;border-radius:50%;background:rgba(11,59,46,.07);display:grid;place-items:center;color:var(--pine);flex:none}
+.act-dot svg{width:10px;height:10px}
+.act b{font-size:9.5px;display:block;line-height:1.35}
+.act small{font-size:7.5px;color:var(--moss);display:block;margin-top:1px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:13px 15px}
+.quick button{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);background:var(--paper-soft);border-radius:10px;font-size:9.5px;font-weight:700;text-align:left;transition:transform .18s,border .18s}
+.quick button:hover{transform:translateY(-2px);border-color:rgba(11,59,46,.25)}
+.quick .stat-icon{flex:none}
+.quick small{display:block;font-size:7.5px;color:var(--moss);font-weight:500;margin-top:1px}
+.pulse-dot{width:5px;height:5px;border-radius:50%;background:var(--clay);display:inline-block}
+@media(max-width:1120px){.dash-grid{grid-template-columns:1fr}.lower{grid-template-columns:1fr 1fr}.quick{grid-template-columns:1fr 1fr}.course-card{min-height:390px}}
+@media(max-width:700px){.lower{grid-template-columns:1fr}.map-card{width:min(215px,66%)}.hero h1{font-size:34px}.quick{grid-template-columns:1fr}.course-card{min-height:330px}.course-foot{display:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Primary"></aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main">
+      <section class="hero">
+        <div>
+          <div class="kicker">Live operations</div>
+          <h1>Good morning, <em>Aisha.</em></h1>
+          <p>Here is how the club is moving today · <span data-today>Sunday, 6 December</span>.</p>
+        </div>
+        <div class="head-actions">
+          <span class="pill-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-today>Sunday, 6 December</span></span>
+          <a class="btn btn-ghost" href="tee-sheet.html">Open tee sheet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </section>
+
+      <section class="grid grid-4" aria-label="Today at a glance">
+        <article class="stat featured">
+          <div class="stat-label">Revenue today <span class="stat-icon" id="rev-icon"></span></div>
+          <div class="stat-value" id="kpi-revenue">SAR 0</div>
+          <div class="stat-foot"><span class="delta">+12.4%</span> vs last Sunday</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Tee bookings <span class="stat-icon" id="book-icon"></span></div>
+          <div class="stat-value" id="kpi-bookings">0</div>
+          <div class="stat-foot"><span class="delta down">−4.1%</span> <span id="kpi-slots">0 / 144 slots</span></div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Customers <span class="stat-icon" id="cust-icon"></span></div>
+          <div class="stat-value" id="kpi-customers">0</div>
+          <div class="stat-foot"><span class="delta">+7 new</span> lifetime profiles</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Occupancy <span class="stat-icon" id="occ-icon"></span></div>
+          <div class="stat-value" id="kpi-occupancy">0%</div>
+          <div class="stat-foot"><span class="delta down">−2 pts</span> <span id="kpi-open">0 open</span></div>
+        </article>
+      </section>
+
+      <section class="dash-grid">
+        <article class="course-card" aria-label="Live 3D course map">
+          <canvas id="course-canvas" aria-hidden="true"></canvas>
+          <div class="course-top">
+            <span class="live-pill"><i></i>Live course</span>
+            <span class="hole-pill">Riyadh · Hole 9</span>
+          </div>
+          <div class="map-card" id="map-card" role="button" tabindex="0" aria-label="Selected group details">
+            <div class="mc-top"><span>Selected group</span><span class="mc-time" id="mc-time">6:00 am</span></div>
+            <h3 id="mc-name">Faisal Al-Harbi</h3>
+            <div class="mc-sub" id="mc-sub">2 players · Championship</div>
+            <div class="mc-row"><span class="mc-av" id="mc-av">FA</span><span class="mc-av alt">+1</span><span class="mc-status" id="mc-status">Checked in</span></div>
+            <div class="mc-link">Tee time details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
+          </div>
+          <div class="course-foot">
+            <div class="legend"><span><i></i>Confirmed</span><span><i class="on"></i>On course</span><span><i class="sel"></i>Selected</span></div>
+            <span class="course-count" id="group-count">10 groups</span>
+          </div>
+        </article>
+
+        <article class="card tee-card">
+          <div class="card-head">
+            <div><div class="kicker">Today</div><h2>Tee sheet</h2><p id="tee-sub">0 players on the sheet.</p></div>
+            <span class="pill" id="tee-pill">12%</span>
+          </div>
+          <div class="tee-progress"><div class="bar"><i id="tee-bar" style="width:10%"></i></div><div class="between tiny muted" style="margin-top:5px"><span>144 slots</span><span id="tee-open">116 open</span></div></div>
+          <div id="tee-list" role="list"></div>
+          <a class="tee-more" href="tee-sheet.html">Open tee sheet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+      </section>
+
+      <section class="lower">
+        <article class="card">
+          <div class="card-head">
+            <div><div class="kicker">Revenue</div><div class="rev-total"><strong id="rev-big">SAR 0</strong><span class="delta" id="rev-delta">+8.2%</span></div><p>Green fees, F&amp;B, retail, and lessons</p></div>
+            <div class="rev-tabs" role="group" aria-label="Revenue period">
+              <button aria-pressed="true" data-days="7">7d</button><button aria-pressed="false" data-days="30">30d</button><button aria-pressed="false" data-days="90">90d</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="rev-chart"></div>
+          <div class="axis"><span id="axis-start">Mon</span><span id="axis-mid">Wed</span><span>Fri</span><span id="axis-end">Sun</span></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><div class="kicker">Today</div><h2>Top sellers</h2></div><span class="side">POS</span></div>
+          <div class="card-pad" style="padding-top:6px" id="top-sellers"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><div class="kicker">Activity</div><h2>Club log</h2></div><span class="side"><span class="pulse-dot"></span> Live</span></div>
+          <div class="card-pad" style="padding-top:4px" id="activity"></div>
+        </article>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <div class="quick" id="quick"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<script src="../assets/demo.js"></script>
+<script type="module">
+const D = window.Demo;
+D.mount({ active: "dashboard" });
+D.$("#rev-icon").innerHTML = D.icon("wallet");
+D.$("#book-icon").innerHTML = D.icon("calendar");
+D.$("#cust-icon").innerHTML = D.icon("users");
+D.$("#occ-icon").innerHTML = D.icon("chart");
+
+const k = D.kpis();
+D.$("#kpi-revenue").textContent = D.money(k.revenue);
+D.$("#kpi-bookings").textContent = k.bookings;
+D.$("#kpi-slots").textContent = k.bookings + " / 144 slots";
+D.$("#kpi-customers").textContent = k.members;
+D.$("#kpi-occupancy").textContent = k.occupancy + "%";
+D.$("#kpi-open").textContent = k.openSlots + " open";
+D.$("#group-count").textContent = Math.max(6, k.bookings) + " groups";
+
+function teeRows() {
+  const list = [...D.state.bookings].filter(b => b.date === D.today() && b.status !== "cancelled").sort((a, b) => a.time.localeCompare(b.time)).slice(0, 5);
+  D.$("#tee-list").innerHTML = list.map(b => {
+    const c = D.customer(b.customerId);
+    const name = c ? c.name : b.guest || "Guest";
+    return '<button class="tee-row" role="listitem" data-b="' + b.id + '"><span class="time">' + D.timeLabel(b.time) + '</span><span class="who"><b>' + D.esc(name) + '</b><small>' + b.course + ' Course</small></span><span class="players">' + b.players + '</span></button>';
+  }).join("");
+  D.$$("[data-b]").forEach(row => row.addEventListener("click", () => bookingDrawer(D.state.bookings.find(x => x.id === row.dataset.b))));
+  D.$("#tee-sub").textContent = k.rounds + " players on the sheet.";
+  D.$("#tee-open").textContent = Math.max(0, 144 - k.bookings) + " open";
+  D.$("#tee-pill").textContent = k.occupancy + "%";
+  D.$("#tee-bar").style.width = Math.min(100, k.occupancy) + "%";
+}
+teeRows();
+
+function bookingDrawer(b) {
+  if (!b) return;
+  const c = D.customer(b.customerId);
+  D.openDrawer({
+    kicker: "Booking · " + b.ref,
+    title: c ? c.name : b.guest || "Guest",
+    subtitle: D.dayLabel(b.date) + " · " + D.timeLabel(b.time) + " · " + b.course,
+    body: '<div class="grid grid-2"><div class="card card-pad"><div class="tiny muted">Players</div><div style="font-family:var(--display);font-size:26px">' + b.players + '</div></div><div class="card card-pad"><div class="tiny muted">Booking value</div><div style="font-family:var(--display);font-size:26px">' + D.money(b.total) + '</div></div></div>' +
+      '<div class="divider"></div><div class="stack">' +
+      '<div class="between"><span class="small muted">Status</span><span class="pill green">' + b.status.replace("-", " ") + '</span></div>' +
+      '<div class="between"><span class="small muted">Source</span><b class="small">' + b.source + '</b></div>' +
+      '<div class="between"><span class="small muted">Payment</span><b class="small">' + b.payment + '</b></div>' +
+      '<div class="between"><span class="small muted">Phone</span><b class="small">' + (c ? c.phone : "—") + '</b></div>' +
+      '<div class="between"><span class="small muted">Member tier</span><b class="small">' + (c ? c.tier : "Guest") + '</b></div></div>' +
+      (b.notes ? '<div class="divider"></div><div class="tiny muted">Notes</div><p class="small" style="margin-top:3px">' + D.esc(b.notes) + '</p>' : ''),
+    foot: '<button class="btn btn-primary" onclick="Demo.toast(&quot;Group checked in — scorecard opened&quot;)">Check in</button><a class="btn btn-ghost" href="tee-sheet.html">Open tee sheet</a>'
+  });
+}
+D.$("#map-card").addEventListener("click", () => {
+  const b = D.state.bookings[0];
+  bookingDrawer(b);
+});
+D.$("#map-card").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bookingDrawer(D.state.bookings[0]); } });
+
+const sellers = (() => {
+  const map = {};
+  D.state.orders.filter(o => o.status === "paid").forEach(o => o.items.forEach(i => {
+    map[i.name] = map[i.name] || { name: i.name, qty: 0, total: 0, id: i.id };
+    map[i.name].qty += i.qty;
+    map[i.name].total += i.qty * i.price;
+  }));
+  return Object.values(map).sort((a, b) => b.total - a.total).slice(0, 4);
+})();
+D.$("#top-sellers").innerHTML = sellers.map(s => {
+  const p = D.state.products.find(x => x.id === s.id);
+  return '<div class="seller"><span class="seller-icon">' + D.icon(p ? p.icon : "bag") + '</span><span class="grow"><b>' + s.name + '</b><small>' + s.qty + ' sold today</small></span><span class="amt">' + D.money(s.total) + '</span></div>';
+}).join("") || '<div class="empty">No sales yet</div>';
+
+D.$("#activity").innerHTML = D.state.audit.slice(0, 4).map(a => '<div class="act"><span class="act-dot">' + D.icon(a.target === "POS" ? "bag" : a.target === "Reports" ? "chart" : a.target === "Automation" ? "zap" : "check") + '</span><span class="grow"><b>' + D.esc(a.action) + '</b><small>' + D.esc(a.actor) + ' · ' + a.at + '</small></span></div>').join("");
+
+D.$("#quick").innerHTML = [
+  { icon: "plus", label: "New booking", sub: "Hold a tee time", fn: "Demo.quickBooking()" },
+  { icon: "bag", label: "Open POS", sub: "Sell in seconds", fn: "Demo.go('pos')" },
+  { icon: "userplus", label: "Add customer", sub: "Member or guest", fn: "Demo.go('customers')" },
+  { icon: "download", label: "Export report", sub: "Revenue ledger", fn: "Demo.go('reports')" }
+].map(q => '<button onclick="' + q.fn + '"><span class="stat-icon">' + D.icon(q.icon) + '</span><span>' + q.label + '<small>' + q.sub + '</small></span></button>').join("");
+
+function revenueSeries(days) {
+  const base = [18400, 21600, 19850, 24200, 28100, 32400, 26800, 23900, 25100, 29200, 31500, 27800, 33400, 35600];
+  const n = days === 7 ? 7 : days === 30 ? 10 : 14;
+  const start = Math.max(0, base.length - n);
+  const data = base.slice(start).map((v, i) => Math.round(v * (1 + Math.sin(i * 1.4) * .05)));
+  const labels = n === 7 ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : n === 10 ? ["W1", "W1", "W2", "W2", "W3", "W3", "W4", "W4", "W5", "Now"] : ["Oct", "Oct", "Oct", "Nov", "Nov", "Nov", "Nov", "Dec", "Dec", "Dec", "Dec", "Dec", "Dec", "Now"];
+  return { data, labels };
+}
+function drawRevenue(days) {
+  const s = revenueSeries(days);
+  D.$("#rev-chart").innerHTML = D.lineChart([{ data: s.data, color: "var(--pine)", label: "Revenue" }], { width: 560, height: 165, label: "Revenue trend" });
+  D.$("#rev-big").textContent = D.money(s.data.reduce((a, b) => a + b, 0));
+  D.$("#axis-start").textContent = s.labels[0];
+  D.$("#axis-mid").textContent = s.labels[Math.floor(s.labels.length / 3)];
+  D.$("#axis-end").textContent = s.labels[s.labels.length - 1];
+  D.$$("[data-days]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.days) === days)));
+}
+drawRevenue(7);
+D.$$("[data-days]").forEach(b => b.addEventListener("click", () => drawRevenue(Number(b.dataset.days))));
+
+document.addEventListener("teegrid:refresh", () => {
+  const kk = D.kpis();
+  D.$("#kpi-revenue").textContent = D.money(kk.revenue);
+  D.$("#kpi-bookings").textContent = kk.bookings;
+  teeRows();
+});
+
+const canvas = document.getElementById("course-canvas");
+const mapCard = document.getElementById("map-card");
+const groups = [0, 1, 2, 3, 4].map(i => {
+  const b = D.state.bookings[i];
+  const c = b ? D.customer(b.customerId) : null;
+  return { b, name: c ? c.name : (b && b.guest) || "Guest", pos: [[-2.5, 2.2], [-1.3, 1.55], [-.1, .95], [1.1, .35], [2.2, -.2]][i], on: i < 2 };
+});
+let selected = 0;
+function selectGroup(i) {
+  selected = i;
+  const g = groups[i];
+  if (!g || !g.b) return;
+  D.$("#mc-time").textContent = D.timeLabel(g.b.time);
+  D.$("#mc-name").textContent = g.name;
+  D.$("#mc-sub").textContent = g.b.players + " players · " + g.b.course + " Course";
+  D.$("#mc-av").textContent = D.initials(g.name);
+  D.$("#mc-status").textContent = g.b.status === "checked-in" ? "Checked in" : "Confirmed";
+  mapCard.setAttribute("aria-label", "Selected group " + g.name + ", " + D.timeLabel(g.b.time));
+}
+selectGroup(0);
+mapCard.addEventListener("click", () => bookingDrawer(groups[selected].b));
+
+try {
+  const THREE = await import("../assets/vendor/three.module.js");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0b3b2e, 14, 26);
+  const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
+  camera.position.set(7.4, 8.3, 8.5);
+  island.scale.setScalar(1.12);
+  camera.lookAt(0, 0, 0);
+  scene.add(new THREE.HemisphereLight(0xdff2e4, 0x0a2b22, 1.7));
+  const sun = new THREE.DirectionalLight(0xfff2d0, 2.2);
+  sun.position.set(-5, 11, 6);
+  scene.add(sun);
+
+  const island = new THREE.Group();
+  island.rotation.y = -.35;
+  scene.add(island);
+
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x123f33, roughness: .9 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(5.7, 5.2, .65, 9), baseMat);
+  base.position.y = -.42;
+  island.add(base);
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0x2b6a4e, roughness: .95 });
+  const grass = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.55, .2, 9), grassMat);
+  grass.position.y = -.02;
+  island.add(grass);
+
+  const fairwayMat = new THREE.MeshStandardMaterial({ color: 0x9ec07f, roughness: .85 });
+  const path = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-3.6, .18, 2.7), new THREE.Vector3(-2.5, .18, 2.1), new THREE.Vector3(-1.4, .18, 1.5),
+    new THREE.Vector3(-.2, .18, .9), new THREE.Vector3(1.1, .18, .35), new THREE.Vector3(2.3, .18, -.15), new THREE.Vector3(3.3, .18, -.45)
+  ]);
+  for (let i = 0; i <= 26; i++) {
+    const p = path.getPoint(i / 26);
+    const tan = path.getTangent(i / 26);
+    const seg = new THREE.Mesh(new THREE.CapsuleGeometry(.3, .54, 3, 8), fairwayMat);
+    seg.rotation.x = Math.PI / 2;
+    seg.rotation.y = Math.atan2(tan.x, tan.z);
+    seg.position.copy(p);
+    island.add(seg);
+  }
+  const green = new THREE.Mesh(new THREE.CylinderGeometry(.95, .95, .07, 20), new THREE.MeshStandardMaterial({ color: 0xb7d495, roughness: .8 }));
+  green.position.set(3.65, .16, -.55);
+  island.add(green);
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .02, 12), new THREE.MeshStandardMaterial({ color: 0x0b241c }));
+  hole.position.set(3.72, .21, -.55);
+  island.add(hole);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, 1.05, 6), new THREE.MeshStandardMaterial({ color: 0xf4eee0 }));
+  pole.position.set(3.72, .74, -.55);
+  island.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.35, .2), new THREE.MeshStandardMaterial({ color: 0xc8a24a, side: THREE.DoubleSide }));
+  flag.position.set(3.9, 1.16, -.55);
+  island.add(flag);
+
+  const bunkerMat = new THREE.MeshStandardMaterial({ color: 0xe9dcbc, roughness: 1 });
+  [[-2.9, .12, 1.2, .48], [1.9, .12, -.9, .55], [2.9, .12, .65, .38]].forEach(([x, y, z, r]) => {
+    const bn = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, .07, 14), bunkerMat);
+    bn.position.set(x, y, z);
+    bn.scale.z = .6;
+    island.add(bn);
+  });
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(.85, .85, .05, 18), new THREE.MeshStandardMaterial({ color: 0x1d6d6b, roughness: .25, metalness: .15 }));
+  water.position.set(-.4, .1, 3.1);
+  water.scale.z = .7;
+  island.add(water);
+
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b3d2a, roughness: 1 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x1b5f43, roughness: .9 });
+  const leafDark = new THREE.MeshStandardMaterial({ color: 0x104a36, roughness: .9 });
+  function tree(x, z, s) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, .28 * s, 5), trunkMat);
+    trunk.position.y = .14 * s;
+    g.add(trunk);
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(.34 * s, .8 * s, 7), leafMat);
+    c1.position.y = .6 * s;
+    g.add(c1);
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(.25 * s, .55 * s, 7), leafDark);
+    c2.position.y = .99 * s;
+    g.add(c2);
+    g.position.set(x, .1, z);
+    island.add(g);
+  }
+  [[-4.3, -1.2, 1.05], [-4.6, .7, .8], [-3.7, 2.9, .9], [1.3, 3.1, .8], [3.2, 2.2, 1.1], [4.2, .9, .75], [-1.7, -2.2, .9], [2.6, -2.6, 1.0], [-3.5, -2.8, .75]].forEach(t => tree(...t));
+
+  const markerRing = new THREE.MeshStandardMaterial({ color: 0xf7f3e9, emissive: 0x274d3b, roughness: .5 });
+  const markerHot = new THREE.MeshStandardMaterial({ color: 0xc8a24a, emissive: 0x6b4f14, roughness: .4 });
+  const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35 });
+  const markers = [];
+  groups.forEach((g, i) => {
+    const grp = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.2, .035, 8, 22), i === selected ? markerHot : markerRing);
+    ring.rotation.x = Math.PI / 2;
+    grp.add(ring);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 10), ballMat);
+    ball.position.y = .09;
+    grp.add(ball);
+    grp.position.set(g.pos[0], .32, g.pos[1]);
+    grp.userData.index = i;
+    island.add(grp);
+    markers.push(grp);
+  });
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downX = 0, downY = 0, dragging = false, rot = 0, targetRot = -.35;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let visible = true;
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  }
+  resize();
+  new ResizeObserver(resize).observe(canvas.parentElement);
+
+  canvas.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; dragging = true; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", e => {
+    dragging = false;
+    if (Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) < 6) {
+      const r = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(markers, true);
+      if (hits.length) {
+        let o = hits[0].object;
+        while (o && o.userData.index === undefined) o = o.parent;
+        if (o) {
+          markers.forEach((m, i) => { m.children[0].material = i === selected ? markerHot : markerRing; });
+          selected = o.userData.index;
+          markers[selected].children[0].material = markerHot;
+          selectGroup(selected);
+        }
+      }
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - downX;
+    targetRot += dx * .006;
+    downX = e.clientX;
+  });
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .05 }).observe(canvas);
+  let t = 0;
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!visible) return;
+    t += .008;
+    rot += (targetRot - rot) * .08;
+    island.rotation.y = rot + (reduce ? 0 : Math.sin(t) * .035);
+    flag.rotation.y = Math.sin(t * 2) * .16;
+    renderer.render(scene, camera);
+  }
+  if (!reduce) loop();
+  else renderer.render(scene, camera);
+} catch (err) {
+  canvas.style.display = "none";
+  const fallback = document.createElement("div");
+  fallback.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle at 55% 45%,#2f7557,#0b3b2e 70%);display:grid;place-items:center;padding:30px;text-align:center;color:#f7f3e9";
+  fallback.innerHTML = '<div><div style="font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.6">3D preview unavailable</div><div style="font-family:var(--display);font-size:26px;margin-top:8px">The live course map needs WebGL.</div><p style="font-size:11px;opacity:.65;margin-top:6px;max-width:280px">Every marker and tee time still works below.</p></div>';
+  canvas.parentElement.appendChild(fallback);
+}
+</script>
+</body>
+</html>

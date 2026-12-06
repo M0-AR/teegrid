@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tee sheet · TeeGrid Demo</title>
+<link rel="stylesheet" href="../assets/demo.css">
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.mini-stat{background:var(--paper-soft);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mini-stat .lab{font-size:8px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:var(--moss)}
+.mini-stat .val{font-family:var(--display);font-size:25px;letter-spacing:-.03em;line-height:1;margin-top:4px}
+.mini-stat .val small{font-family:var(--font);font-size:9px;color:var(--moss);letter-spacing:0}
+.mini-stat .ic{width:27px;height:27px;border-radius:8px;background:rgba(11,59,46,.06);display:grid;place-items:center;color:var(--pine)}
+.mini-stat .ic svg{width:13px;height:13px}
+.toolbar{padding:11px 13px;margin-bottom:10px}
+.datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.date-nav{display:flex;gap:2px;background:var(--paper-deep);border:1px solid var(--line);padding:2px;border-radius:8px}
+.date-nav button{border:0;background:transparent;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--ink-soft)}
+.date-nav button:hover{background:var(--paper-soft)}
+.date-nav svg{width:13px;height:13px}
+.date-input{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper-soft);border-radius:8px;height:31px;padding:0 8px}
+.date-input svg{width:13px;height:13px;color:var(--moss)}
+.date-input input{border:0;background:transparent;font-size:10.5px;font-weight:700;width:105px;outline:none}
+.today-btn{height:31px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper-soft);font-size:9.5px;font-weight:800;color:var(--pine)}
+.day-label{font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--moss);font-weight:800;margin-left:4px}
+.day-label b{display:block;color:var(--ink-soft);letter-spacing:.05em;font-size:8.5px;margin-top:1px}
+.tool-search{position:relative;margin-left:auto;min-width:210px}
+.tool-search svg{position:absolute;left:9px;top:9px;width:13px;height:13px;color:var(--moss)}
+.tool-search input{height:31px;border:1px solid var(--line);border-radius:8px;background:var(--paper-soft);padding:0 9px 0 29px;font-size:10.5px;width:100%}
+.divider-soft{height:1px;background:var(--line);margin:10px -13px}
+.bar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.course-tabs{display:flex;gap:3px;flex-wrap:wrap}
+.course-tabs button{display:flex;align-items:center;gap:5px;height:29px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:transparent;font-size:9.5px;font-weight:700;color:var(--ink-soft)}
+.course-tabs button .cnt{font-size:7.5px;background:rgba(11,59,46,.08);color:var(--pine);border-radius:4px;padding:1px 4px;font-weight:800}
+.course-tabs button[aria-pressed="true"]{background:var(--pine);color:#fbf8f1;border-color:var(--pine)}
+.course-tabs button[aria-pressed="true"] .cnt{background:rgba(255,255,255,.15);color:#fbf8f1}
+.filterset{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.filterset button{height:27px;padding:0 8px;border-radius:6px;border:0;background:transparent;font-size:8.5px;font-weight:700;color:var(--moss)}
+.filterset button[aria-pressed="true"]{background:var(--paper-deep);color:var(--ink)}
+.sheet{padding:0;overflow:hidden}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:rgba(239,232,216,.45);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.sheet-head .co{display:flex;align-items:center;gap:8px}
+.sheet-head .flag{width:24px;height:24px;border-radius:7px;background:var(--pine);color:var(--brass-soft);display:grid;place-items:center}
+.sheet-head .flag svg{width:13px;height:13px}
+.sheet-head b{font-family:var(--display);font-size:15px;font-weight:500;letter-spacing:-.01em;display:block}
+.sheet-head small{font-size:8px;color:var(--moss);display:block;margin-top:1px}
+.full-pill{font-size:7.5px;font-weight:800;color:var(--moss);background:var(--paper-soft);border:1px solid var(--line);border-radius:999px;padding:3px 7px}
+.slot{display:flex;align-items:center;gap:10px;padding:7px 13px;border-bottom:1px solid rgba(19,34,27,.07);min-height:53px;cursor:pointer;transition:background .14s}
+.slot:hover{background:rgba(200,162,74,.05)}
+.slot-time{width:47px;flex:none;font-size:8.5px;font-weight:800;color:var(--pine);font-variant-numeric:tabular-nums}
+.slot-time small{display:block;font-size:6.5px;color:var(--moss);font-weight:600;margin-top:1px;letter-spacing:.03em}
+.slot-body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.slot-line1{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.slot-line2{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.slot-name{font-size:10.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.slot-ref{font-size:6.5px;color:var(--moss);letter-spacing:.02em}
+.slot-players{display:flex;align-items:center;gap:3px}
+.slot-players>svg{width:11px;height:11px;color:var(--moss)}
+.chip-av{width:17px;height:17px;border-radius:50%;background:var(--mist);border:1px solid var(--paper-soft);display:grid;place-items:center;font-size:6px;font-weight:800;color:var(--pine);margin-left:-4px}
+.chip-av:first-child{margin-left:0}
+.chip-more{font-size:6.5px;color:var(--moss);font-weight:700;margin-left:2px}
+.slot-price{width:58px;text-align:right;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.slot-actions{display:flex;align-items:center;gap:4px;flex:none}
+.slot-chev{width:20px;height:20px;border:0;background:transparent;color:var(--moss);display:grid;place-items:center}
+.slot-chev svg{width:12px;height:12px}
+.open-row{background:rgba(255,255,255,.25)}
+.open-row .slot-name{color:var(--ink-soft);font-weight:600}
+.open-dot{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block}
+.open-row .btn{opacity:0;transition:opacity .15s}
+.open-row:hover .btn,.open-row:focus-within .btn{opacity:1}
+.blocked-row{background:rgba(239,232,216,.35)}
+.blocked-row .slot-name{color:var(--moss)}
+.blocked-mark{font-size:6.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);background:rgba(183,92,59,.09);padding:2px 5px;border-radius:4px}
+.event-mark{color:#7c5f18;background:rgba(200,162,74,.15)}
+.waitlist{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px dashed rgba(11,59,46,.25);border-radius:var(--radius);background:rgba(200,162,74,.055)}
+.waitlist .avs{display:flex}
+.waitlist .avs span{width:25px;height:25px;border-radius:50%;background:var(--pine);color:var(--brass-soft);display:grid;place-items:center;font-size:7px;font-weight:800;border:2px solid var(--paper);margin-left:-6px}
+.waitlist .avs span:first-child{margin-left:0}
+.waitlist .grow{flex:1;min-width:0}
+.waitlist b{font-size:10.5px;display:block}
+.waitlist small{font-size:8.5px;color:var(--moss)}
+.waitlist .btn{flex:none}
+.empty-state{padding:38px 16px;text-align:center}
+.empty-state .ic{width:42px;height:42px;border-radius:12px;background:var(--paper-deep);display:grid;place-items:center;margin:0 auto 10px;color:var(--moss)}
+.empty-state b{font-family:var(--display);font-size:20px;font-weight:500}
+.empty-state p{font-size:11px;color:var(--moss);margin-top:3px}
+.legendline{display:flex;gap:12px;padding:8px 14px;border-top:1px solid var(--line);font-size:7.5px;color:var(--moss);background:rgba(239,232,216,.25)}
+.legendline span{display:flex;align-items:center;gap:4px}
+.legendline i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.legendline i.b{background:var(--brass)}
+.legendline i.c{background:var(--clay)}
+.detail-hero{display:flex;align-items:center;gap:11px;padding:12px;background:var(--paper-deep);border-radius:12px;margin-bottom:12px}
+.detail-hero .avatar-lg{width:46px;height:46px;border-radius:13px;font-size:16px}
+.detail-hero b{display:block;font-family:var(--display);font-size:19px;font-weight:500;line-height:1.1}
+.detail-hero small{font-size:8.5px;color:var(--moss);display:block;margin-top:2px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(19,34,27,.07);font-size:10.5px}
+.kv span{color:var(--moss)}
+.kv b{font-weight:700;text-align:right}
+.policy{background:rgba(183,92,59,.06);border:1px solid rgba(183,92,59,.16);border-radius:10px;padding:9px 11px;font-size:9.5px;color:var(--clay);line-height:1.5}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.tool-search{width:100%;margin-left:0}.filterset{margin-left:0}.slot-price{display:none}}
+@media(max-width:620px){.stats{grid-template-columns:1fr}.slot-actions .btn span{display:none}.slot-ref{display:none}.slot-body{gap:4px}.slot-players{display:none}.waitlist{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Primary"></aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main">
+      <section class="page-head">
+        <div>
+          <div class="kicker">Live operations</div>
+          <h1>Tee sheet</h1>
+          <p>Every group, every course, one calm surface. Click any row to open it.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="generate">Generate slots</button>
+          <button class="btn btn-primary" id="new-booking">New booking</button>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Tee sheet summary">
+        <div class="mini-stat"><div><div class="lab">Tee times</div><div class="val" id="s-slots">144 <small>today</small></div></div><span class="ic" data-ic="clock"></span></div>
+        <div class="mini-stat"><div><div class="lab">Players</div><div class="val" id="s-players">0 <small>booked</small></div></div><span class="ic" data-ic="users"></span></div>
+        <div class="mini-stat"><div><div class="lab">Green fees</div><div class="val" id="s-revenue">SAR 0</div></div><span class="ic" data-ic="wallet"></span></div>
+        <div class="mini-stat"><div><div class="lab">Occupancy</div><div class="val" id="s-occupancy">0%</div></div><span class="ic" data-ic="chart"></span></div>
+      </section>
+
+      <section class="card toolbar">
+        <div class="datebar">
+          <div class="date-nav">
+            <button id="prev-day" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button id="next-day" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <button class="today-btn" id="today-btn">Today</button>
+          <div class="date-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><input type="date" id="date" aria-label="Tee sheet date"></div>
+          <div class="day-label">Showing<b id="day-long">Today</b></div>
+          <div class="tool-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" placeholder="Search group or reference" aria-label="Search group or reference"></div>
+        </div>
+        <div class="divider-soft"></div>
+        <div class="bar2">
+          <div class="course-tabs" role="group" aria-label="Course">
+            <button aria-pressed="true" data-course="all">All courses <span class="cnt" id="cnt-all">144</span></button>
+            <button aria-pressed="false" data-course="Championship">Championship <span class="cnt" id="cnt-champ">72</span></button>
+            <button aria-pressed="false" data-course="Academy">Academy <span class="cnt" id="cnt-acad">72</span></button>
+          </div>
+          <div class="filterset" role="group" aria-label="Status filter">
+            <button data-filter="all" aria-pressed="false">All <span id="f-all">144</span></button>
+            <button data-filter="booked" aria-pressed="true">Booked <span id="f-booked">0</span></button>
+            <button data-filter="open" aria-pressed="false">Open <span id="f-open">0</span></button>
+            <button data-filter="blocked" aria-pressed="false">Blocked <span id="f-blocked">0</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card sheet" id="sheet" aria-live="polite"></section>
+
+      <div class="waitlist" id="waitlist-box"></div>
+    </main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<script src="../assets/demo.js"></script>
+<script>
+const D = window.Demo;
+D.mount({ active: "tee-sheet" });
+D.$$("[data-ic]").forEach(el => el.innerHTML = D.icon(el.dataset.ic));
+let course = "all", filter = "booked", date = D.today(), q = "";
+
+const dateEl = D.$("#date");
+dateEl.value = date;
+function setDate(d) {
+  date = d;
+  dateEl.value = d;
+  D.$("#day-long").textContent = d === D.today() ? "Today" : D.dayLabel(d);
+  render();
+}
+D.$("#prev-day").addEventListener("click", () => { const x = new Date(date + "T12:00:00"); x.setDate(x.getDate() - 1); setDate(D.addDays(-1 + Math.round((x - new Date(D.today() + "T12:00:00")) / 86400000))); });
+D.$("#next-day").addEventListener("click", () => { const x = new Date(date + "T12:00:00"); x.setDate(x.getDate() + 1); setDate(x.toISOString().slice(0, 10)); });
+D.$("#today-btn").addEventListener("click", () => setDate(D.today()));
+dateEl.addEventListener("change", () => setDate(dateEl.value || D.today()));
+D.$("#search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+D.$$("[data-course]").forEach(b => b.addEventListener("click", () => {
+  course = b.dataset.course;
+  D.$$("[data-course]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+D.$$("[data-filter]").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.filter;
+  D.$$("[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+D.$("#new-booking").addEventListener("click", () => D.quickBooking({ date }));
+D.$("#generate").addEventListener("click", generateModal);
+
+function playerNames(b) {
+  const c = D.customer(b.customerId);
+  const base = c ? c.name : (b.guest || "Guest");
+  const others = [];
+  for (let i = 0; i < b.players - 1; i++) others.push(D.state.customers[(b.time.charCodeAt(0) + i * 3) % D.state.customers.length].name.split(" ")[0] + " " + D.state.customers[(b.time.charCodeAt(0) + i * 3) % D.state.customers.length].name.split(" ")[1][0] + ".");
+  return [base].concat(others);
+}
+
+function statusPill(status) {
+  if (status === "checked-in") return '<span class="pill green">' + D.icon("check") + 'Checked in</span>';
+  if (status === "no-show") return '<span class="pill clay">No-show</span>';
+  return '<span class="pill">Confirmed</span>';
+}
+
+function rowHTML(slot, co) {
+  const t = D.timeLabel(slot.time);
+  if (slot.status === "booked") {
+    let b = slot.booking;
+    const future = !b;
+    if (future) {
+      const ci = (Number(slot.time.replace(":", "")) + co.length) % D.state.customers.length;
+      b = { id: "gen-" + co + slot.time, ref: "TG-" + (6000 + ci * 7), customerId: D.state.customers[ci].id, players: 1 + (ci % 4), total: 350, status: "confirmed", course: co, time: slot.time, date: date, guest: "", notes: "" };
+    }
+    const c = D.customer(b.customerId);
+    const name = c ? c.name : (b.guest || "Guest");
+    const names = playerNames(b);
+    const chips = names.slice(0, 3).map(n => '<span class="chip-av" title="' + D.esc(n) + '">' + D.initials(n) + '</span>').join("") + (names.length > 3 ? '<span class="chip-more">+' + (names.length - 3) + '</span>' : "");
+    return '<div class="slot" data-row="' + b.id + '" data-cor="' + co + '">' +
+      '<div class="slot-time">' + t + '<small>4 max</small></div>' +
+      '<div class="slot-body"><div class="slot-line1"><span class="slot-name">' + D.esc(name) + statusPill(b.status) + '</span></div><div class="slot-line2"><span class="slot-ref">' + D.esc(b.ref) + (future ? " · preview" : "") + '</span><span class="slot-players">' + D.icon("users") + chips + '</span></div></div>' +
+      '<div class="slot-price">' + D.money(b.total) + '</div>' +
+      '<div class="slot-actions">' + (b.status === "confirmed" && date === D.today() ? '<button class="btn btn-soft btn-xs" data-checkin="' + b.id + '">' + D.icon("check") + '<span>Check in</span></button>' : '') + '<button class="slot-chev" data-open-group aria-label="Open group ' + D.esc(b.ref) + '">' + D.icon("right") + '</button></div></div>';
+  }
+  if (slot.status === "event") {
+    return '<div class="slot blocked-row" data-event="1"><div class="slot-time">' + t + '<small>4 max</small></div><div class="slot-body"><div class="slot-line1"><span class="slot-name">Corporate shotgun <span class="blocked-mark event-mark">Event</span></span></div><div class="slot-line2"><span class="slot-ref">Course closed · 10:00 – 10:50</span></div></div><div class="slot-price">—</div><div class="slot-actions"><button class="slot-chev" aria-label="View event">' + D.icon("right") + '</button></div></div>';
+  }
+  if (slot.status === "blocked") {
+    return '<div class="slot blocked-row" data-blocked="1"><div class="slot-time">' + t + '<small>4 max</small></div><div class="slot-body"><div class="slot-line1"><span class="slot-name">Blocked <span class="blocked-mark">Maintenance</span></span></div><div class="slot-line2"><span class="slot-ref">Greens treatment · until 12:00</span></div></div><div class="slot-price">—</div><div class="slot-actions"><button class="slot-chev" aria-label="Open block">' + D.icon("right") + '</button></div></div>';
+  }
+  return '<div class="slot open-row" data-open="' + slot.time + '" data-cor="' + co + '"><div class="slot-time">' + t + '<small>4 max</small></div><div class="slot-body"><div class="slot-line1"><span class="slot-name"><span class="open-dot"></span> Open</span></div><div class="slot-line2"><span class="slot-ref">' + co + ' · online and front desk</span></div></div><div class="slot-price">SAR 350</div><div class="slot-actions"><button class="btn btn-primary btn-xs">Book</button></div></div>';
+}
+
+function render() {
+  const courses = course === "all" ? ["Championship", "Academy"] : [course];
+  let all = [], allBooked = [], allOpen = [], allBlocked = [];
+  courses.forEach(co => {
+    const slots = D.slotsFor(co, date, "all");
+    all = all.concat(slots.map(s => ({ s, co })));
+    allBooked = allBooked.concat(slots.filter(s => s.status === "booked").map(s => ({ s, co })));
+    allOpen = allOpen.concat(slots.filter(s => s.status === "open").map(s => ({ s, co })));
+    allBlocked = allBlocked.concat(slots.filter(s => s.status === "blocked" || s.status === "event").map(s => ({ s, co })));
+  });
+  D.$("#f-all").textContent = all.length;
+  D.$("#f-booked").textContent = allBooked.length;
+  D.$("#f-open").textContent = allOpen.length;
+  D.$("#f-blocked").textContent = allBlocked.length;
+  D.$("#cnt-all").textContent = all.length;
+  const cc = D.slotsFor("Championship", date, "all").length;
+  D.$("#cnt-champ").textContent = cc;
+  D.$("#cnt-acad").textContent = D.slotsFor("Academy", date, "all").length;
+
+  let html = "";
+  let shown = 0;
+  courses.forEach(co => {
+    let list = D.slotsFor(co, date, filter);
+    if (q) list = list.filter(s => {
+      const b = s.booking;
+      const c = b && D.customer(b.customerId);
+      return (s.time + " " + (c ? c.name : "") + " " + (b ? b.ref : "") + " " + co).toLowerCase().includes(q);
+    });
+    if (!list.length) return;
+    shown += list.length;
+    const bookedCount = D.slotsFor(co, date, "booked").length;
+    const occ = Math.round((bookedCount / 72) * 100);
+    html += '<div class="sheet-head"><div class="co"><span class="flag">' + D.icon("flag") + '</span><div><b>' + co + ' Course</b><small>72 tee times · ' + (date === D.today() ? "Today" : D.dayLabel(date)) + '</small></div></div><span class="full-pill">' + occ + '% full</span></div>';
+    html += list.map(s => rowHTML(s, co)).join("");
+  });
+  if (!shown) {
+    html = '<div class="empty-state"><span class="ic">' + D.icon(q ? "search" : "calendar") + '</span><b>No groups match.</b><p>Try another course, status, or date — or book a new tee time.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="Demo.quickBooking()">New booking</button></div>';
+  }
+  html += '<div class="legendline"><span><i></i>Open</span><span><i class="b"></i>Booked</span><span><i class="c"></i>Blocked</span><span style="margin-left:auto">Click a row for details</span></div>';
+  D.$("#sheet").innerHTML = html;
+
+  const todays = D.state.bookings.filter(b => b.date === D.today() && b.status !== "cancelled");
+  const players = todays.reduce((s, b) => s + b.players, 0);
+  const revenue = todays.reduce((s, b) => s + b.total, 0);
+  D.$("#s-players").innerHTML = players + ' <small>booked</small>';
+  D.$("#s-revenue").textContent = D.money(revenue);
+  D.$("#s-occupancy").textContent = Math.round((todays.length / 144) * 100) + "%";
+  D.$("#s-slots").innerHTML = "144 <small>today</small>";
+
+  D.$$("[data-open]").forEach(el => el.addEventListener("click", () => D.quickBooking({ date, time: el.dataset.open, course: el.dataset.cor })));
+  D.$$("[data-checkin]").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); checkIn(el.dataset.checkin); }));
+  D.$$("[data-row]").forEach(el => {
+    el.addEventListener("click", () => {
+      const b = D.state.bookings.find(x => x.id === el.dataset.row);
+      if (b) openBooking(b);
+      else previewBooking(el.dataset.cor, el.closest(".slot").querySelector(".slot-time").firstChild.textContent.trim());
+    });
+  });
+  D.$$("[data-event]").forEach(el => el.addEventListener("click", () => D.openDrawer({ kicker: "Course block", title: "Corporate shotgun", subtitle: "10:00 – 10:50 · Championship", body: '<p class="small muted">The course is closed for a 36-team corporate shotgun. Tee times resume at 11:00. Registration and catering are managed from Events.</p><div class="divider"></div><a class="btn btn-primary" href="events.html">Open events</a>', foot: '<span class="tiny muted">Block created by Aisha Rahman</span>' })));
+  D.$$("[data-blocked]").forEach(el => el.addEventListener("click", () => D.openDrawer({ kicker: "Course block", title: "Greens maintenance", subtitle: "Championship · until 12:00", body: '<p class="small muted">Aeration and top dressing. The pro shop has been notified and online inventory is hidden until the block is released.</p>', foot: '<button class="btn btn-ghost" onclick="Demo.toast(\'Block released — slots are live\')">Release block</button>' })));
+
+  const wl = D.state.waitlist;
+  D.$("#waitlist-box").innerHTML = wl.length ? '<div class="avs">' + wl.slice(0, 3).map(w => '<span>' + D.initials(w.name) + '</span>').join("") + '</div><div class="grow"><b>' + wl.length + ' waitlist request' + (wl.length === 1 ? "" : "s") + '</b><small>Auto-offer is on · cancellations are offered for 15 minutes before public release.</small></div><button class="btn btn-ghost btn-sm" id="open-waitlist">View waitlist</button>' : '<div class="grow"><b>Waitlist is clear</b><small>New requests will appear here automatically.</small></div>';
+  const ow = D.$("#open-waitlist");
+  if (ow) ow.addEventListener("click", waitlistDrawer);
+}
+
+function checkIn(id) {
+  const b = D.state.bookings.find(x => x.id === id);
+  if (!b) return;
+  b.status = "checked-in";
+  D.state.audit.unshift({ id: "A" + Date.now(), at: new Date().toTimeString().slice(0, 5), actor: "Aisha Rahman", action: "Checked in " + b.ref, target: "Tee sheet" });
+  D.save();
+  D.toast("Group checked in · scorecard ready");
+  render();
+}
+
+function openBooking(b) {
+  const c = D.customer(b.customerId);
+  const name = c ? c.name : (b.guest || "Guest");
+  const names = playerNames(b);
+  D.openDrawer({
+    kicker: "Tee time · " + b.ref,
+    title: name,
+    subtitle: D.dayLabel(b.date) + " · " + D.timeLabel(b.time) + " · " + b.course,
+    body: '<div class="detail-hero"><span class="avatar-lg">' + D.initials(name) + '</span><div><b>' + D.esc(name) + '</b><small>' + (c ? c.tier + " member · " + c.id : "Guest of the club") + '</small><div style="margin-top:4px">' + statusPill(b.status) + '</div></div></div>' +
+      '<div class="kv"><span>Booking value</span><b>' + D.money(b.total) + '</b></div>' +
+      '<div class="kv"><span>Payment</span><b>' + (b.payment || "Pay at check-in") + '</b></div>' +
+      '<div class="kv"><span>Source</span><b>' + b.source + '</b></div>' +
+      '<div class="kv"><span>Players</span><b>' + b.players + ' of 4</b></div>' +
+      '<div class="divider"></div><div class="tiny muted" style="margin-bottom:6px">FLIGHT</div><div style="display:flex;gap:5px;flex-wrap:wrap">' + names.map(n => '<span class="pill grey">' + D.icon("users") + D.esc(n) + '</span>').join("") + '</div>' +
+      (b.notes ? '<div class="divider"></div><div class="tiny muted">NOTES</div><p class="small" style="margin-top:4px">' + D.esc(b.notes) + '</p>' : '') +
+      (date === D.today() && b.status === "confirmed" ? '<div class="divider"></div><div class="policy">Inside 24 hours, cancellations follow the published policy. The waitlist is offered the slot automatically.</div>' : ''),
+    foot: '<button class="btn btn-primary" onclick="Demo.toast(\'Message sent to the group\')">Message group</button><button class="btn btn-ghost" onclick="Demo.toast(\'Scorecard shared\')">Share scorecard</button>' + (b.status === "confirmed" && date === D.today() ? '<button class="btn btn-ghost" style="margin-left:auto;color:var(--clay)" data-cancel="' + b.id + '">Cancel</button>' : '')
+  });
+  const cancel = D.$("[data-cancel]");
+  if (cancel) cancel.addEventListener("click", () => cancelBooking(b));
+}
+
+function previewBooking(co, time) {
+  const t = time || "07:00";
+  D.openDrawer({ kicker: "Availability preview", title: co + " Course", subtitle: D.dayLabel(date) + " · " + D.timeLabel(t), body: '<div class="detail-hero"><span class="avatar-lg">' + D.icon("calendar") + '</span><div><b>Future-date preview</b><small>Seeded availability for ' + D.dayLabel(date) + '</small></div></div><p class="small muted">This date is a deterministic preview. New bookings are written to the shared demo state and will appear on Overview, Customers, and Reports.</p><div class="divider"></div><button class="btn btn-primary" id="preview-book">Book ' + D.timeLabel(t) + '</button>', foot: '<span class="tiny muted">Member window: 14 days · Guest window: 3 days</span>' });
+  D.$("#preview-book").addEventListener("click", () => { D.closeDrawer(); D.quickBooking({ date, time: t, course: co }); });
+}
+
+function cancelBooking(b) {
+  D.openModal({
+    title: "Cancel this tee time?",
+    subtitle: b.ref + " · " + D.timeLabel(b.time) + " · " + b.course,
+    body: '<p class="small muted">The group will be notified. Because this is inside the 24-hour window, the published policy may apply. The slot is offered to the waitlist first.</p><div class="divider"></div><div class="between"><span class="small">Cancellation fee</span><b>' + D.money(Math.round(b.total * 0.5)) + '</b></div>',
+    foot: '<button class="btn btn-ghost" data-close>Keep booking</button><button class="btn btn-primary" id="confirm-cancel" style="background:var(--clay)">Cancel and offer waitlist</button>'
+  });
+  D.$("#confirm-cancel").addEventListener("click", () => {
+    b.status = "cancelled";
+    D.state.audit.unshift({ id: "A" + Date.now(), at: new Date().toTimeString().slice(0, 5), actor: "Aisha Rahman", action: "Cancelled " + b.ref + " — waitlist offer queued", target: "Tee sheet" });
+    if (D.state.waitlist.length) {
+      const w = D.state.waitlist.shift();
+      D.state.notifications.unshift({ title: "Waitlist offer sent", body: w.name + " · " + D.timeLabel(b.time) + " " + b.course + " · 15-minute hold.", time: "Just now", unread: true });
+    }
+    D.save();
+    D.closeModal();
+    D.closeDrawer();
+    D.toast("Booking cancelled · waitlist offer sent");
+    render();
+  });
+}
+
+function waitlistDrawer() {
+  const rows = D.state.waitlist.map(w => '<div class="list-row"><span class="avatar-sm">' + D.initials(w.name) + '</span><div class="grow"><b class="small">' + w.name + '</b><div class="tiny muted">' + D.dayLabel(w.date) + ' · ' + w.window + ' · ' + w.players + ' players</div></div><button class="btn btn-soft btn-xs" data-offer="' + w.id + '">Offer slot</button></div>').join("") || '<div class="empty">Waitlist is clear.</div>';
+  D.openDrawer({ kicker: "Demand", title: "Waitlist", subtitle: "Never leave a cancellation unsold.", body: rows + '<div class="divider"></div><div class="policy">Auto-offer sends the slot to the first matching request and holds it for 15 minutes. If nobody accepts, the next request is tried, then the slot returns to public inventory.</div>', foot: '<button class="btn btn-primary" onclick="Demo.toast(\'Waitlist rules saved\')">Save rules</button><a class="btn btn-ghost" href="booking.html">Open booking page</a>' });
+  D.$$("[data-offer]").forEach(b => b.addEventListener("click", () => {
+    const w = D.state.waitlist.find(x => x.id === b.dataset.offer);
+    D.state.waitlist = D.state.waitlist.filter(x => x.id !== b.dataset.offer);
+    D.state.notifications.unshift({ title: "Waitlist offer sent", body: w.name + " · " + w.window + " · 15-minute hold.", time: "Just now", unread: true });
+    D.save(); D.closeDrawer(); D.toast("Offer sent to " + w.name); render();
+  }));
+}
+
+function generateModal() {
+  const s = D.state.slotRules || { interval: 10, max: 4, member: 14, guest: 3, release: 72 };
+  D.openModal({
+    title: "Generate slots",
+    subtitle: "Rules for " + D.dayLabel(date),
+    body: '<div class="grid grid-2">' +
+      '<div class="field"><label>Interval</label><select class="input" id="g-interval"><option ' + (s.interval === 10 ? "selected" : "") + '>10 minutes</option><option ' + (s.interval === 8 ? "selected" : "") + '>8 minutes</option><option ' + (s.interval === 12 ? "selected" : "") + '>12 minutes</option></select></div>' +
+      '<div class="field"><label>Max players</label><select class="input" id="g-max"><option ' + (s.max === 4 ? "selected" : "") + '>4</option><option>2</option><option>6</option></select></div>' +
+      '<div class="field"><label>Member window</label><select class="input" id="g-member"><option>7 days</option><option ' + (s.member === 14 ? "selected" : "") + '>14 days</option><option>21 days</option></select></div>' +
+      '<div class="field"><label>Guest window</label><select class="input" id="g-guest"><option>1 day</option><option ' + (s.guest === 3 ? "selected" : "") + '>3 days</option><option>7 days</option></select></div></div>' +
+      '<div class="divider"></div><label class="row small" style="gap:7px"><input type="checkbox" checked> Release unsold inventory 72 hours before play</label><p class="tiny muted" style="margin-top:8px">Generating refreshes availability from course rules. Existing bookings are never moved.</p>',
+    foot: '<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="g-go">Regenerate sheet</button>'
+  });
+  D.$("#g-go").addEventListener("click", () => {
+    D.state.slotRules = { interval: 10, max: Number(D.$("#g-max").value), member: 14, guest: 3, release: 72 };
+    D.save(); D.closeModal(); D.toast("Tee sheet regenerated · bookings preserved"); render();
+  });
+}
+
+render();
+document.addEventListener("teegrid:refresh", render);
+</script>
+</body>
+</html>
