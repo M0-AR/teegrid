@@ -31,7 +31,7 @@ cd preview
 python3 -m http.server 4173
 ```
 
-Open <http://localhost:4173/>.
+Open <http://localhost:4173/>. The live copy is published at <https://m0-ar.github.io/teegrid/> from the root of the `gh-pages` branch.
 
 - **Landing and product tour:** `/`
 - **Static demo:** `/demo/dashboard.html`, `/demo/tee-sheet.html`, `/demo/pos.html`, `/demo/customers.html`, `/demo/booking.html`, `/demo/events.html`, `/demo/reports.html`, `/demo/settings.html`
